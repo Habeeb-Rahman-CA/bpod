@@ -27,12 +27,13 @@ import {
     ProgressBarComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { class: 'flex flex-1 min-h-0 flex-col' },
   template: `
     <section
       #playerView
-      class="flex min-h-full flex-col items-center justify-between px-6 pt-1 pb-2"
+      class="flex min-h-0 flex-1 flex-col items-center justify-between px-6 pb-2"
     >
-      <app-top-bar class="w-full" />
+      <app-top-bar class="w-full shrink-0" />
 
       <!-- Audio Error Notice (if any) -->
       @if (audio.error(); as errorMsg) {

@@ -59,3 +59,29 @@ export function isStandalonePWA(): boolean {
     window.matchMedia('(display-mode: standalone)').matches
   );
 }
+
+/**
+ * Scroll an item inside its immediate scrollable list without ever scrolling
+ * the window/document viewport (prevents iOS PWA notch shift & bottom gap).
+ */
+export function scrollItemIntoContainer(item: HTMLElement | undefined): void {
+  if (!item) return;
+  const container = item.parentElement;
+  if (!container) return;
+
+  const itemRect = item.getBoundingClientRect();
+  const containerRect = container.getBoundingClientRect();
+  const itemTop = itemRect.top - containerRect.top + container.scrollTop;
+  const itemBottom = itemTop + itemRect.height;
+  const viewTop = container.scrollTop;
+  const viewBottom = viewTop + container.clientHeight;
+
+  if (itemTop < viewTop) {
+    container.scrollTo({ top: itemTop, behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
+  } else if (itemBottom > viewBottom) {
+    container.scrollTo({
+      top: itemBottom - container.clientHeight,
+      behavior: prefersReducedMotion() ? 'auto' : 'smooth',
+    });
+  }
+}

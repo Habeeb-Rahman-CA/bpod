@@ -26,6 +26,7 @@ import { AudioService } from '../../../core/services/audio.service';
 import { LibraryService } from '../../../core/services/library.service';
 import { PlaylistService } from '../../../core/services/playlist.service';
 import { WheelNavigationService } from '../../../core/services/wheel-navigation.service';
+import { scrollItemIntoContainer } from '../../../core/utils/format.util';
 import { TopBarComponent } from '../../index';
 
 interface MenuEntry {
@@ -41,16 +42,17 @@ interface MenuEntry {
   standalone: true,
   imports: [LucideAngularModule, TopBarComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { class: 'flex flex-1 min-h-0 flex-col' },
   template: `
-    <section class="flex flex-col px-6 pt-1 pb-4">
-      <app-top-bar class="mb-5 w-full" />
+    <section class="flex min-h-0 flex-1 flex-col px-6 pb-2">
+      <app-top-bar class="mb-4 w-full shrink-0" />
 
-      <ul class="space-y-1.5" role="menu" aria-label="bPod main menu">
+      <ul class="min-h-0 flex-1 space-y-1.5 overflow-y-auto" role="menu" aria-label="bPod main menu">
         @for (item of menuItems(); track item.id; let idx = $index) {
           <li
             #menuRow
             role="menuitem"
-            class="flex w-full items-center justify-between rounded-[var(--radius-md)] border border-transparent px-4 py-4 transition-colors duration-150"
+            class="flex w-full items-center justify-between rounded-[var(--radius-md)] border border-transparent px-4 py-3.5 transition-colors duration-150"
             [class.glass-row-focused]="focusedIndex() === idx"
             [class.text-[var(--text-primary)]]="focusedIndex() === idx"
             [class.text-[var(--text-secondary)]]="focusedIndex() !== idx"
@@ -150,10 +152,7 @@ export class MenuComponent implements OnInit, OnDestroy {
       const delta = tick.direction === 'cw' ? 1 : -1;
       const nextIdx = Math.min(len - 1, Math.max(0, untracked(() => this.focusedIndex()) + delta));
       this.focusedIndex.set(nextIdx);
-      this.menuRows()[nextIdx]?.nativeElement?.scrollIntoView({
-        block: 'nearest',
-        behavior: 'smooth',
-      });
+      scrollItemIntoContainer(this.menuRows()[nextIdx]?.nativeElement);
     });
 
     effect(() => {

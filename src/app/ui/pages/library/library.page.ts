@@ -15,6 +15,7 @@ import { Music2 } from 'lucide-angular';
 import { AudioService } from '../../../core/services/audio.service';
 import { LibraryService } from '../../../core/services/library.service';
 import { WheelNavigationService } from '../../../core/services/wheel-navigation.service';
+import { scrollItemIntoContainer } from '../../../core/utils/format.util';
 import { EmptyStateComponent, PageHeaderComponent, TrackRowComponent } from '../../index';
 
 @Component({
@@ -22,9 +23,10 @@ import { EmptyStateComponent, PageHeaderComponent, TrackRowComponent } from '../
   standalone: true,
   imports: [PageHeaderComponent, TrackRowComponent, EmptyStateComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { class: 'flex flex-1 min-h-0 flex-col' },
   template: `
-    <section class="flex flex-col px-5 pt-2 pb-4">
-      <app-page-header title="Library" />
+    <section class="flex min-h-0 flex-1 flex-col px-6 pb-2">
+      <app-page-header class="shrink-0" title="Library" />
 
       <!-- Live Import Progress -->
       @if (library.importProgress().active) {
@@ -50,7 +52,7 @@ import { EmptyStateComponent, PageHeaderComponent, TrackRowComponent } from '../
 
       <!-- Pure Wheel-Navigable Track List -->
       @if (library.tracks().length > 0) {
-        <ul class="mt-4 space-y-1">
+        <ul class="mt-4 min-h-0 flex-1 space-y-1 overflow-y-auto">
           @for (track of library.tracks(); track track.id; let idx = $index) {
             <li #trackRow>
               <app-track-row
@@ -110,10 +112,7 @@ export class LibraryComponent implements OnInit, OnDestroy {
       const delta = tick.direction === 'cw' ? 1 : -1;
       const nextIdx = Math.min(len - 1, Math.max(0, untracked(() => this.focusedIndex()) + delta));
       this.focusedIndex.set(nextIdx);
-      this.trackRows()[nextIdx]?.nativeElement?.scrollIntoView({
-        block: 'nearest',
-        behavior: 'smooth',
-      });
+      scrollItemIntoContainer(this.trackRows()[nextIdx]?.nativeElement);
     });
 
     effect(() => {

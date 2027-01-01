@@ -17,6 +17,7 @@ import { AudioService } from '../../../core/services/audio.service';
 import { LibraryService } from '../../../core/services/library.service';
 import { PlaylistService } from '../../../core/services/playlist.service';
 import { WheelNavigationService } from '../../../core/services/wheel-navigation.service';
+import { scrollItemIntoContainer } from '../../../core/utils/format.util';
 import { TrackMetadata } from '../../../models/track.model';
 import { EmptyStateComponent, PageHeaderComponent, TrackRowComponent } from '../../index';
 
@@ -25,12 +26,13 @@ import { EmptyStateComponent, PageHeaderComponent, TrackRowComponent } from '../
   standalone: true,
   imports: [LucideAngularModule, PageHeaderComponent, TrackRowComponent, EmptyStateComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { class: 'flex flex-1 min-h-0 flex-col' },
   template: `
-    <section class="flex flex-col px-5 pt-2 pb-4">
+    <section class="flex min-h-0 flex-1 flex-col px-6 pb-2">
       @if (selectedPlaylist(); as activePl) {
-        <app-page-header [title]="activePl.name" />
+        <app-page-header class="shrink-0" [title]="activePl.name" />
 
-        <ul class="mt-4 space-y-1">
+        <ul class="mt-4 min-h-0 flex-1 space-y-1 overflow-y-auto">
           @if (audio.currentTrack(); as current) {
             <li
               #listRow
@@ -62,9 +64,9 @@ import { EmptyStateComponent, PageHeaderComponent, TrackRowComponent } from '../
           <app-empty-state title="Empty playlist" />
         }
       } @else {
-        <app-page-header title="Playlists" />
+        <app-page-header class="shrink-0" title="Playlists" />
 
-        <ul class="mt-4 space-y-1">
+        <ul class="mt-4 min-h-0 flex-1 space-y-1.5 overflow-y-auto">
           <!-- Auto-named playlist creator (zero keyboard) -->
           <li
             #listRow
@@ -174,10 +176,7 @@ export class PlaylistsComponent implements OnInit, OnDestroy {
       const delta = tick.direction === 'cw' ? 1 : -1;
       const nextIdx = Math.min(len - 1, Math.max(0, untracked(() => this.focusedIndex()) + delta));
       this.focusedIndex.set(nextIdx);
-      this.listRows()[nextIdx]?.nativeElement?.scrollIntoView({
-        block: 'nearest',
-        behavior: 'smooth',
-      });
+      scrollItemIntoContainer(this.listRows()[nextIdx]?.nativeElement);
     });
 
     effect(() => {

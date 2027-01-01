@@ -18,7 +18,7 @@ import { LibraryService } from '../../../core/services/library.service';
 import { SettingsService } from '../../../core/services/settings.service';
 import { StorageService } from '../../../core/services/storage.service';
 import { WheelNavigationService } from '../../../core/services/wheel-navigation.service';
-import { formatBytes } from '../../../core/utils/format.util';
+import { formatBytes, scrollItemIntoContainer } from '../../../core/utils/format.util';
 import { PageHeaderComponent } from '../../index';
 
 interface SettingRow {
@@ -34,11 +34,12 @@ interface SettingRow {
   standalone: true,
   imports: [PageHeaderComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { class: 'flex flex-1 min-h-0 flex-col' },
   template: `
-    <section class="flex flex-col px-5 pt-2 pb-4">
-      <app-page-header title="Settings" />
+    <section class="flex min-h-0 flex-1 flex-col px-6 pb-2">
+      <app-page-header class="shrink-0" title="Settings" />
 
-      <ul class="mt-4 space-y-1.5">
+      <ul class="mt-4 min-h-0 flex-1 space-y-1.5 overflow-y-auto">
         @for (row of rows(); track row.id; let idx = $index) {
           <li
             #settingRow
@@ -65,7 +66,7 @@ interface SettingRow {
         }
       </ul>
 
-      <footer class="mt-6 flex flex-col gap-3 px-3.5 text-[12px] text-[var(--text-muted)]">
+      <footer class="mt-3 flex shrink-0 flex-col gap-2 px-3.5 text-[12px] text-[var(--text-muted)]">
         <div class="flex items-center justify-between">
           <span class="tabular-nums">
             {{ library.tracks().length }} {{ library.tracks().length === 1 ? 'track' : 'tracks' }} ·
@@ -155,10 +156,7 @@ export class SettingsComponent implements OnInit, OnDestroy {
       const delta = tick.direction === 'cw' ? 1 : -1;
       const nextIdx = Math.min(len - 1, Math.max(0, untracked(() => this.focusedIndex()) + delta));
       this.focusedIndex.set(nextIdx);
-      this.settingRows()[nextIdx]?.nativeElement?.scrollIntoView({
-        block: 'nearest',
-        behavior: 'smooth',
-      });
+      scrollItemIntoContainer(this.settingRows()[nextIdx]?.nativeElement);
     });
 
     effect(() => {
