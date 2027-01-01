@@ -51,7 +51,10 @@ export class MediaSessionService {
 
     const artwork: MediaImage[] = track.artwork
       ? [{ src: track.artwork, sizes: '512x512', type: 'image/jpeg' }]
-      : [];
+      : [
+          { src: 'icons/icon-192.png', sizes: '192x192', type: 'image/png' },
+          { src: 'icons/icon-512.png', sizes: '512x512', type: 'image/png' },
+        ];
 
     try {
       navigator.mediaSession.metadata = new MediaMetadata({
