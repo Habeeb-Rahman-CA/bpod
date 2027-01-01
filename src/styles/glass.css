@@ -1,0 +1,74 @@
+/* bPod Liquid Glass Utilities */
+
+.glass-surface {
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.07) 0%,
+    rgba(255, 255, 255, 0.03) 100%
+  );
+  border: 1px solid var(--glass-border);
+  backdrop-filter: blur(var(--glass-blur)) saturate(160%);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(160%);
+  box-shadow: var(--glass-shadow-subtle);
+}
+
+.glass-elevated {
+  background: linear-gradient(
+    165deg,
+    rgba(255, 255, 255, 0.1) 0%,
+    rgba(255, 255, 255, 0.04) 55%,
+    rgba(255, 255, 255, 0.06) 100%
+  );
+  border: 1px solid var(--glass-border-highlight);
+  backdrop-filter: blur(var(--glass-blur-heavy)) saturate(180%);
+  -webkit-backdrop-filter: blur(var(--glass-blur-heavy)) saturate(180%);
+  box-shadow: var(--glass-shadow);
+}
+
+.glass-pill {
+  background: rgba(20, 23, 32, 0.72);
+  border: 1px solid var(--glass-border);
+  backdrop-filter: blur(28px) saturate(180%);
+  -webkit-backdrop-filter: blur(28px) saturate(180%);
+  box-shadow:
+    0 16px 40px rgba(0, 0, 0, 0.52),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+.glass-interactive {
+  transition:
+    background-color var(--duration-fast) var(--ease-ios),
+    border-color var(--duration-fast) var(--ease-ios),
+    transform var(--duration-fast) var(--ease-ios),
+    color var(--duration-fast) var(--ease-ios);
+}
+
+.glass-interactive:hover {
+  background-color: var(--glass-bg-hover);
+  border-color: var(--glass-border-highlight);
+}
+
+.glass-interactive:active {
+  background-color: var(--glass-bg-active);
+  transform: scale(0.96);
+}
+
+/* Prevent accidental selection on tactile controls */
+.no-select {
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .glass-interactive {
+    transition: none;
+  }
+  .glass-interactive:active {
+    transform: none;
+  }
+}
