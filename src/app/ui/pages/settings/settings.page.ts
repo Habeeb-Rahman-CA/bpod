@@ -65,12 +65,17 @@ interface SettingRow {
         }
       </ul>
 
-      <footer class="mt-6 flex items-center justify-between px-3.5 text-[12px] text-[var(--text-muted)]">
-        <span class="tabular-nums">
-          {{ library.tracks().length }} {{ library.tracks().length === 1 ? 'track' : 'tracks' }} ·
-          {{ formatSize(library.totalBytes()) }}
-        </span>
-        <span class="tabular-nums">v{{ version }}</span>
+      <footer class="mt-6 flex flex-col gap-3 px-3.5 text-[12px] text-[var(--text-muted)]">
+        <div class="flex items-center justify-between">
+          <span class="tabular-nums">
+            {{ library.tracks().length }} {{ library.tracks().length === 1 ? 'track' : 'tracks' }} ·
+            {{ formatSize(library.totalBytes()) }}
+          </span>
+          <span class="tabular-nums">v{{ version }}</span>
+        </div>
+        <p class="text-center text-[11px] tracking-[0.04em] text-[var(--text-muted)]">
+          built by <span class="font-bold text-[var(--text-secondary)]">BiletLabs</span>
+        </p>
       </footer>
     </section>
   `,

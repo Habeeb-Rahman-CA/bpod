@@ -7,8 +7,9 @@ import { AudioOutputPillComponent } from '../components/audio-output-pill.compon
   standalone: true,
   imports: [AudioOutputPillComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { class: 'block w-full' },
   template: `
-    <header class="flex w-full items-center justify-between pt-2">
+    <header class="flex w-full items-center justify-between">
       <div class="flex items-center gap-2">
         <svg
           viewBox="0 0 24 24"

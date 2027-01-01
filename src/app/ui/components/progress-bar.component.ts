@@ -14,6 +14,7 @@ import { formatDuration } from '../../core/utils/format.util';
   selector: 'app-progress-bar',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { class: 'block w-full' },
   template: `
     <div class="no-select w-full">
       <!-- Interactive scrub track (generous 32px hit area for iPhone touch) -->

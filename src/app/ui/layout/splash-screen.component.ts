@@ -29,6 +29,12 @@ import { prefersReducedMotion } from '../../core/utils/format.util';
           aria-label="bPod"
         ><span class="font-normal">b</span><span class="font-semibold">Pod</span></span>
       </div>
+
+      <span
+        class="absolute bottom-[calc(var(--safe-bottom)+28px)] text-[11px] font-medium tracking-[0.04em] text-[var(--text-muted)]"
+      >
+        built by <span class="font-bold text-[var(--text-secondary)]">BiletLabs</span>
+      </span>
     </div>
   `,
 })
