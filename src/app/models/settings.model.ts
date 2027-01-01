@@ -9,6 +9,7 @@ export interface AppSettings {
   lastPlaybackPosition: number; // seconds
   reducedMotionOverride: boolean;
   haptics: boolean;
+  wheelSound: boolean;
 }
 
 export const DEFAULT_SETTINGS: AppSettings = {
@@ -20,6 +21,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   lastPlaybackPosition: 0,
   reducedMotionOverride: false,
   haptics: true,
+  wheelSound: true,
 };
 
 export interface StorageEstimateInfo {

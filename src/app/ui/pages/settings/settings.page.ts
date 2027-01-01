@@ -114,6 +114,13 @@ export class SettingsComponent implements OnInit, OnDestroy {
       action: () => void this.settingsService.cycleRepeat(),
     },
     {
+      id: 'wheelSound',
+      label: 'Wheel Clicker',
+      value: this.settingsService.settings().wheelSound ? 'On' : 'Off',
+      action: () =>
+        void this.settingsService.setWheelSound(!this.settingsService.settings().wheelSound),
+    },
+    {
       id: 'haptics',
       label: 'Haptics',
       value: this.settingsService.settings().haptics ? 'On' : 'Off',

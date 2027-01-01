@@ -18,7 +18,7 @@ import {
   SkipBack,
   SkipForward,
 } from 'lucide-angular';
-import { HapticService } from '../../core/services/haptic.service';
+import { HapticService, IOS_HAPTIC_SWITCH_ID } from '../../core/services/haptic.service';
 import { WheelMode, WheelStepResult } from '../../core/services/wheel-navigation.service';
 import { prefersReducedMotion } from '../../core/utils/format.util';
 
@@ -126,10 +126,12 @@ const HOLD_SCRUB_SECONDS = 10;
           </span>
         }
 
-        <!-- Center Glass Button -->
-        <button
+        <!-- Center Glass Button (uses native switch <label> for real iOS Taptic click eligibility) -->
+        <label
           #centerBtn
-          type="button"
+          [attr.for]="haptic.enabled() ? iosSwitchId : null"
+          role="button"
+          tabindex="0"
           [attr.aria-label]="
             mode() === 'list' ? 'Select highlighted item' : isPlaying() ? 'Pause' : 'Play'
           "
@@ -149,7 +151,7 @@ const HOLD_SCRUB_SECONDS = 10;
               [class.translate-x-[2px]]="!isPlaying()"
             />
           }
-        </button>
+        </label>
       </div>
     </div>
   `,
@@ -187,7 +189,8 @@ const HOLD_SCRUB_SECONDS = 10;
   `,
 })
 export class CircularPlayerComponent implements AfterViewInit, OnDestroy {
-  private readonly haptic = inject(HapticService);
+  protected readonly haptic = inject(HapticService);
+  protected readonly iosSwitchId = IOS_HAPTIC_SWITCH_ID;
 
   readonly isPlaying = input<boolean>(false);
   readonly mode = input<WheelMode>('player');
@@ -261,11 +264,13 @@ export class CircularPlayerComponent implements AfterViewInit, OnDestroy {
 
   protected onCenterPointerDown(event: PointerEvent): void {
     event.stopPropagation();
+    this.haptic.unlockAudio();
   }
 
   protected onCenterClick(event: MouseEvent): void {
     event.stopPropagation();
-    this.haptic.click();
+    // Native <label for="switch"> handles iOS switch toggle directly on tap
+    this.haptic.click(true);
     this.pulseCenterButton();
     this.centerPress.emit();
   }
@@ -274,6 +279,8 @@ export class CircularPlayerComponent implements AfterViewInit, OnDestroy {
     if (this.activePointerId !== null) return;
     const wheel = this.wheelEl()?.nativeElement;
     if (!wheel) return;
+
+    this.haptic.unlockAudio();
 
     const rect = wheel.getBoundingClientRect();
     this.wheelCenterX = rect.left + rect.width / 2;

@@ -26,6 +26,7 @@ export class SettingsService {
       });
       this.applyReducedMotionClass(saved.reducedMotionOverride);
       this.haptic.setEnabled(saved.haptics ?? true);
+      this.haptic.setSoundEnabled(saved.wheelSound ?? true);
       return saved;
     } catch {
       return DEFAULT_SETTINGS;
@@ -41,6 +42,9 @@ export class SettingsService {
     }
     if (partial.haptics !== undefined) {
       this.haptic.setEnabled(partial.haptics);
+    }
+    if (partial.wheelSound !== undefined) {
+      this.haptic.setSoundEnabled(partial.wheelSound);
     }
 
     try {
@@ -76,6 +80,10 @@ export class SettingsService {
 
   async setHaptics(enabled: boolean): Promise<void> {
     await this.update({ haptics: enabled });
+  }
+
+  async setWheelSound(enabled: boolean): Promise<void> {
+    await this.update({ wheelSound: enabled });
   }
 
   private applyReducedMotionClass(enabled: boolean): void {
