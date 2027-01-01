@@ -1,6 +1,7 @@
 import { Injectable, signal } from '@angular/core';
 
 export type WheelMode = 'player' | 'list';
+export type WheelStepResult = 'moved' | 'boundary' | 'none';
 
 export interface WheelRotateTick {
   direction: 'cw' | 'ccw';
@@ -12,8 +13,11 @@ export interface WheelRotateTick {
 })
 export class WheelNavigationService {
   private seq = 0;
+  private syncRotateHandler: ((dir: 'cw' | 'ccw') => WheelStepResult) | null = null;
   private syncSelectHandler: (() => void) | null = null;
+  private syncMenuHandler: (() => void) | null = null;
   private importPickerHandler: (() => void) | null = null;
+  private readonly savedIndices = new Map<string, number>();
 
   private readonly _mode = signal<WheelMode>('player');
   private readonly _rotateTick = signal<WheelRotateTick | null>(null);
@@ -29,12 +33,23 @@ export class WheelNavigationService {
     this._mode.set(mode);
   }
 
-  /**
-   * Register a synchronous handler for Center press so iOS Safari
-   * preserves user activation (required for opening native file picker).
-   */
-  registerSelectHandler(handler: (() => void) | null): void {
-    this.syncSelectHandler = handler;
+  /** Remember focus position per screen/list (classic iPod behavior on MENU back) */
+  getSavedIndex(key: string, fallback = 0): number {
+    return this.savedIndices.get(key) ?? fallback;
+  }
+
+  saveIndex(key: string, index: number): void {
+    this.savedIndices.set(key, Math.max(0, index));
+  }
+
+  registerHandlers(handlers: {
+    onRotate?: (dir: 'cw' | 'ccw') => WheelStepResult;
+    onSelect?: () => void;
+    onMenu?: () => void;
+  } | null): void {
+    this.syncRotateHandler = handlers?.onRotate ?? null;
+    this.syncSelectHandler = handlers?.onSelect ?? null;
+    this.syncMenuHandler = handlers?.onMenu ?? null;
   }
 
   registerImportPicker(handler: () => void): void {
@@ -45,8 +60,12 @@ export class WheelNavigationService {
     this.importPickerHandler?.();
   }
 
-  emitRotate(direction: 'cw' | 'ccw'): void {
+  emitRotate(direction: 'cw' | 'ccw'): WheelStepResult {
+    if (this.syncRotateHandler) {
+      return this.syncRotateHandler(direction);
+    }
     this._rotateTick.set({ direction, seq: ++this.seq });
+    return 'moved';
   }
 
   emitSelect(): void {
@@ -58,6 +77,10 @@ export class WheelNavigationService {
   }
 
   emitMenu(): void {
-    this._menuSeq.update((v) => v + 1);
+    if (this.syncMenuHandler) {
+      this.syncMenuHandler();
+    } else {
+      this._menuSeq.update((v) => v + 1);
+    }
   }
 }

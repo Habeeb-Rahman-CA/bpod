@@ -13,7 +13,7 @@ import { Subscription, filter } from 'rxjs';
 import { AudioService } from './core/services/audio.service';
 import { LibraryService } from './core/services/library.service';
 import { PwaUpdateService } from './core/services/pwa-update.service';
-import { WheelNavigationService } from './core/services/wheel-navigation.service';
+import { WheelNavigationService, WheelStepResult } from './core/services/wheel-navigation.service';
 import { CircularPlayerComponent, SplashScreenComponent } from './ui';
 
 @Component({
@@ -35,6 +35,20 @@ export class App implements OnInit, OnDestroy {
   private readonly fileInput = viewChild<ElementRef<HTMLInputElement>>('globalFileInput');
   private routerSub: Subscription | null = null;
 
+  /** Passed directly to ClickWheel for synchronous boundary-aware haptic feedback */
+  protected readonly handleWheelRotate = (direction: 'cw' | 'ccw'): WheelStepResult => {
+    if (this.wheelNav.mode() === 'player') {
+      if (!this.audio.hasTracks()) return 'boundary';
+      if (direction === 'cw') {
+        void this.audio.next(false);
+      } else {
+        void this.audio.previous();
+      }
+      return 'moved';
+    }
+    return this.wheelNav.emitRotate(direction);
+  };
+
   ngOnInit(): void {
     void this.library.initialize();
     this.pwaUpdate.initialize();
@@ -50,7 +64,6 @@ export class App implements OnInit, OnDestroy {
     this.routerSub?.unsubscribe();
   }
 
-  /** Triggered synchronously by wheel Center press on Import Music */
   openImportPicker(): void {
     this.fileInput()?.nativeElement.click();
   }
@@ -63,18 +76,6 @@ export class App implements OnInit, OnDestroy {
       if (this.library.tracks().length > 0) {
         void this.router.navigate(['/library']);
       }
-    }
-  }
-
-  protected onWheelRotate(direction: 'cw' | 'ccw'): void {
-    if (this.wheelNav.mode() === 'player') {
-      if (direction === 'cw') {
-        void this.audio.next(false);
-      } else {
-        void this.audio.previous();
-      }
-    } else {
-      this.wheelNav.emitRotate(direction);
     }
   }
 
@@ -94,9 +95,14 @@ export class App implements OnInit, OnDestroy {
     }
   }
 
+  protected onWheelScrub(deltaSeconds: number): void {
+    if (!this.audio.currentTrack()) return;
+    this.audio.seek(this.audio.currentTime() + deltaSeconds);
+  }
+
   private syncRouteToWheel(url: string): void {
     const path = url.split('?')[0];
-    this.wheelNav.registerSelectHandler(null);
+    this.wheelNav.registerHandlers(null);
     if (path.startsWith('/player') || path === '/') {
       this.wheelNav.setMode('player');
     } else {

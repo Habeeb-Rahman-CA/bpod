@@ -12,9 +12,11 @@ export type PlaybackEventHook = (trackId: string, position: number) => void;
 export class AudioService implements OnDestroy {
   private readonly mediaSession = inject(MediaSessionService);
 
-  // Single persistent HTMLAudioElement for reliable iOS Safari background playback
+  // Single persistent HTMLAudioElement optimized for iPhone background playback
   private readonly audio: HTMLAudioElement;
   private currentObjectUrl: string | null = null;
+  private preloadedNext: { trackId: string; url: string } | null = null;
+  private preloadGeneration = 0;
   private loadGeneration = 0;
   private blobResolver: BlobResolverFn | null = null;
   private onTrackStartedHook: ((trackId: string) => void) | null = null;
@@ -55,24 +57,40 @@ export class AudioService implements OnDestroy {
 
   readonly hasTracks = computed(() => this._queue().length > 0);
 
+  private readonly onVisibilityChange = () => {
+    if (document.visibilityState === 'visible') {
+      this.syncFromAudioElement();
+    }
+  };
+
   constructor() {
     this.audio = new Audio();
-    this.audio.preload = 'metadata';
+    // Critical iPhone PWA audio attributes
+    this.audio.preload = 'auto';
+    this.audio.setAttribute('playsinline', '');
+    this.audio.setAttribute('webkit-playsinline', '');
+
     this.bindAudioEvents();
     this.bindMediaSession();
+
+    if (typeof document !== 'undefined') {
+      document.addEventListener('visibilitychange', this.onVisibilityChange);
+    }
   }
 
   ngOnDestroy(): void {
     this.audio.pause();
     this.revokeObjectUrl();
+    this.revokePreloadedNext();
+    if (typeof document !== 'undefined') {
+      document.removeEventListener('visibilitychange', this.onVisibilityChange);
+    }
   }
 
-  /** Register async Blob loader (provided by DatabaseService in Phase 4) */
   setBlobResolver(resolver: BlobResolverFn): void {
     this.blobResolver = resolver;
   }
 
-  /** Optional lifecycle hooks for persisting play history & last position */
   setPlaybackHooks(hooks: {
     onTrackStarted?: (trackId: string) => void;
     onPositionUpdate?: PlaybackEventHook;
@@ -81,7 +99,6 @@ export class AudioService implements OnDestroy {
     this.onPositionPersistHook = hooks.onPositionUpdate ?? null;
   }
 
-  /** Hydrate saved preferences without auto-playing */
   applyPreferences(prefs: { volume?: number; shuffle?: boolean; repeat?: RepeatMode }): void {
     if (typeof prefs.volume === 'number') {
       this.setVolume(prefs.volume);
@@ -94,7 +111,6 @@ export class AudioService implements OnDestroy {
     }
   }
 
-  /** Load a queue and start playing at the specified track index */
   async playQueue(tracks: Track[], startIndex = 0, autoPlay = true, startPosition = 0): Promise<void> {
     if (!tracks.length) {
       this.clearQueue();
@@ -107,7 +123,6 @@ export class AudioService implements OnDestroy {
     await this.loadCurrentTrack(autoPlay, startPosition);
   }
 
-  /** Play a specific track from the given list (or current queue) */
   async playTrack(track: Track, contextQueue?: Track[]): Promise<void> {
     const list = contextQueue && contextQueue.length > 0 ? contextQueue : this._queue();
     const index = list.findIndex((t) => t.id === track.id);
@@ -118,7 +133,6 @@ export class AudioService implements OnDestroy {
     }
   }
 
-  /** Sync updated track metadata (e.g. favorite toggle) into active queue */
   updateTrackMetadata(updated: TrackMetadata): void {
     this._queue.update((q) =>
       q.map((t) => (t.id === updated.id ? { ...t, ...updated } : t))
@@ -129,13 +143,16 @@ export class AudioService implements OnDestroy {
     }
   }
 
-  /** Remove a deleted track from the queue safely */
   removeTrackFromQueue(trackId: string): void {
     const current = this.currentTrack();
     const remaining = this._queue().filter((t) => t.id !== trackId);
     if (remaining.length === 0) {
       this.clearQueue();
       return;
+    }
+
+    if (this.preloadedNext?.trackId === trackId) {
+      this.revokePreloadedNext();
     }
 
     const wasCurrent = current?.id === trackId;
@@ -146,15 +163,18 @@ export class AudioService implements OnDestroy {
       const newCurrentIdx = remaining.findIndex((t) => t.id === current.id);
       this._queue.set(remaining);
       this.buildPlayOrder(remaining.length, Math.max(0, newCurrentIdx));
+      void this.preloadNextTrack();
     }
   }
 
   clearQueue(): void {
     this.loadGeneration++;
+    this.preloadGeneration++;
     this.audio.pause();
     this.audio.removeAttribute('src');
     this.audio.load();
     this.revokeObjectUrl();
+    this.revokePreloadedNext();
 
     this._queue.set([]);
     this._playOrder.set([]);
@@ -177,7 +197,7 @@ export class AudioService implements OnDestroy {
     } catch (err) {
       const error = err as DOMException;
       if (error?.name === 'NotAllowedError') {
-        this._error.set('Tap play to start audio playback.');
+        this._error.set('Press play to start audio.');
       } else if (error?.name !== 'AbortError') {
         this._error.set('Unable to play this audio file.');
       }
@@ -217,7 +237,6 @@ export class AudioService implements OnDestroy {
       this._orderIndex.set(nextOrderIdx);
       await this.loadCurrentTrack(true, 0);
     } else if (repeat === 'all' || !fromTrackEnd) {
-      // Wrap around on manual Next or Repeat All
       if (this._shuffle() && order.length > 1) {
         this.buildPlayOrder(this._queue().length, order[0], true);
         this._orderIndex.set(0);
@@ -226,7 +245,6 @@ export class AudioService implements OnDestroy {
       }
       await this.loadCurrentTrack(repeat === 'all' || !fromTrackEnd, 0);
     } else {
-      // Reached end of queue with repeat off
       this.pause();
       this.seek(0);
     }
@@ -236,7 +254,6 @@ export class AudioService implements OnDestroy {
     const order = this._playOrder();
     if (!order.length) return;
 
-    // Classic iPod behavior: restart track if past 3 seconds
     if (this._currentTime() > 3) {
       this.seek(0);
       return;
@@ -279,19 +296,38 @@ export class AudioService implements OnDestroy {
     if (q.length > 0) {
       const currentOriginalIdx = this._playOrder()[this._orderIndex()] ?? 0;
       this.buildPlayOrder(q.length, currentOriginalIdx);
+      void this.preloadNextTrack();
     }
   }
 
   cycleRepeat(): void {
     this._repeat.update((mode) => (mode === 'off' ? 'all' : mode === 'all' ? 'one' : 'off'));
+    void this.preloadNextTrack();
   }
 
   setRepeat(mode: RepeatMode): void {
     this._repeat.set(mode);
+    void this.preloadNextTrack();
   }
 
   clearError(): void {
     this._error.set(null);
+  }
+
+  private syncFromAudioElement(): void {
+    if (!this.currentTrack()) return;
+    this._isPlaying.set(!this.audio.paused && !this.audio.ended);
+    if (Number.isFinite(this.audio.currentTime)) {
+      this._currentTime.set(this.audio.currentTime);
+    }
+    if (Number.isFinite(this.audio.duration) && this.audio.duration > 0) {
+      this._duration.set(this.audio.duration);
+      this.mediaSession.updatePositionState(
+        this.audio.duration,
+        this.audio.currentTime,
+        this.audio.playbackRate
+      );
+    }
   }
 
   private buildPlayOrder(length: number, currentOriginalIndex: number, excludeFirst = false): void {
@@ -322,10 +358,20 @@ export class AudioService implements OnDestroy {
 
     const generation = ++this.loadGeneration;
     this._error.set(null);
-    this._isLoading.set(true);
     this._currentTime.set(startPosition);
     this._duration.set(track.duration || 0);
     this.lastPersistedSecond = -1;
+
+    // Fast synchronous swap when next track was preloaded — critical for iOS lock-screen auto-advance
+    if (this.preloadedNext && this.preloadedNext.trackId === track.id) {
+      const preloadedUrl = this.preloadedNext.url;
+      this.preloadedNext = null;
+      this.swapAudioSource(track, preloadedUrl, generation, autoPlay, startPosition);
+      void this.preloadNextTrack();
+      return;
+    }
+
+    this._isLoading.set(true);
 
     try {
       let blob: Blob | null = track.blob ?? null;
@@ -341,31 +387,9 @@ export class AudioService implements OnDestroy {
         return;
       }
 
-      this.revokeObjectUrl();
-      this.currentObjectUrl = URL.createObjectURL(blob);
-      this.audio.src = this.currentObjectUrl;
-      this.audio.load();
-
-      if (startPosition > 0) {
-        const applyStart = () => {
-          if (generation === this.loadGeneration && Number.isFinite(this.audio.duration)) {
-            this.audio.currentTime = Math.min(startPosition, this.audio.duration);
-          }
-        };
-        this.audio.addEventListener('loadedmetadata', applyStart, { once: true });
-      }
-
-      this.mediaSession.updateMetadata(track);
-
-      if (autoPlay) {
-        await this.play();
-        if (generation === this.loadGeneration) {
-          this.onTrackStartedHook?.(track.id);
-        }
-      } else {
-        this._isPlaying.set(false);
-        this.mediaSession.updatePlaybackState('paused');
-      }
+      const objectUrl = URL.createObjectURL(blob);
+      this.swapAudioSource(track, objectUrl, generation, autoPlay, startPosition);
+      void this.preloadNextTrack();
     } catch {
       if (generation === this.loadGeneration) {
         this._error.set('Failed to load audio track.');
@@ -374,6 +398,85 @@ export class AudioService implements OnDestroy {
       if (generation === this.loadGeneration) {
         this._isLoading.set(false);
       }
+    }
+  }
+
+  private swapAudioSource(
+    track: Track,
+    objectUrl: string,
+    generation: number,
+    autoPlay: boolean,
+    startPosition: number
+  ): void {
+    this.revokeObjectUrl();
+    this.currentObjectUrl = objectUrl;
+    this.audio.src = objectUrl;
+    this.audio.load();
+
+    if (startPosition > 0) {
+      const applyStart = () => {
+        if (generation === this.loadGeneration && Number.isFinite(this.audio.duration)) {
+          this.audio.currentTime = Math.min(startPosition, this.audio.duration);
+        }
+      };
+      this.audio.addEventListener('loadedmetadata', applyStart, { once: true });
+    }
+
+    this.mediaSession.updateMetadata(track);
+
+    if (autoPlay) {
+      void this.play().then(() => {
+        if (generation === this.loadGeneration) {
+          this.onTrackStartedHook?.(track.id);
+        }
+      });
+    } else {
+      this._isPlaying.set(false);
+      this.mediaSession.updatePlaybackState('paused');
+    }
+  }
+
+  /** Preload next track Blob into memory so iPhone background track advance executes synchronously */
+  private async preloadNextTrack(): Promise<void> {
+    const order = this._playOrder();
+    const q = this._queue();
+    if (order.length <= 1 || !this.blobResolver) {
+      this.revokePreloadedNext();
+      return;
+    }
+
+    let nextOrderIdx = this._orderIndex() + 1;
+    if (nextOrderIdx >= order.length) {
+      if (this._repeat() === 'all') {
+        nextOrderIdx = 0;
+      } else {
+        this.revokePreloadedNext();
+        return;
+      }
+    }
+
+    const nextTrack = q[order[nextOrderIdx]];
+    if (!nextTrack || nextTrack.id === this.currentTrack()?.id) {
+      this.revokePreloadedNext();
+      return;
+    }
+
+    if (this.preloadedNext?.trackId === nextTrack.id) {
+      return;
+    }
+
+    const gen = ++this.preloadGeneration;
+    try {
+      const blob = nextTrack.blob ?? (await this.blobResolver(nextTrack.id));
+      if (!blob || gen !== this.preloadGeneration) return;
+
+      this.revokePreloadedNext();
+      this.preloadedNext = {
+        trackId: nextTrack.id,
+        url: URL.createObjectURL(blob),
+      };
+    } catch {
+      // Non-fatal; will fall back to normal async load
     }
   }
 
@@ -434,7 +537,7 @@ export class AudioService implements OnDestroy {
           this._error.set('This audio file could not be decoded.');
           break;
         case MediaError.MEDIA_ERR_SRC_NOT_SUPPORTED:
-          this._error.set('This audio format is not supported on this device.');
+          this._error.set('This audio format is not supported on iPhone.');
           break;
         case MediaError.MEDIA_ERR_ABORTED:
           break;
@@ -465,6 +568,13 @@ export class AudioService implements OnDestroy {
     if (this.currentObjectUrl) {
       URL.revokeObjectURL(this.currentObjectUrl);
       this.currentObjectUrl = null;
+    }
+  }
+
+  private revokePreloadedNext(): void {
+    if (this.preloadedNext) {
+      URL.revokeObjectURL(this.preloadedNext.url);
+      this.preloadedNext = null;
     }
   }
 }

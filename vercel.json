@@ -14,7 +14,7 @@
       ]
     },
     {
-      "source": "/icons/(.*)",
+      "source": "/(icons|splash)/(.*)",
       "headers": [
         {
           "key": "Cache-Control",

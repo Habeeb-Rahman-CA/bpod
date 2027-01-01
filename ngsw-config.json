@@ -23,6 +23,7 @@
       "resources": {
         "files": [
           "/icons/**",
+          "/splash/**",
           "/media/**",
           "/*.woff2",
           "/*.woff",

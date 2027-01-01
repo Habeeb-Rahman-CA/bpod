@@ -10,4 +10,5 @@ export { GlassSwitchComponent } from './components/glass-switch.component';
 export { PageHeaderComponent } from './components/page-header.component';
 export { PlaybackControlsComponent } from './components/playback-controls.component';
 export { ProgressBarComponent } from './components/progress-bar.component';
+export { ScrollRailComponent } from './components/scroll-rail.component';
 export { TrackRowComponent } from './components/track-row.component';

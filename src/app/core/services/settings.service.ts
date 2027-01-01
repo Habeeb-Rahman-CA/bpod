@@ -2,6 +2,7 @@ import { Injectable, inject, signal } from '@angular/core';
 import { AppSettings, DEFAULT_SETTINGS, RepeatMode } from '../../models/settings.model';
 import { AudioService } from './audio.service';
 import { DatabaseService } from './database.service';
+import { HapticService } from './haptic.service';
 
 @Injectable({
   providedIn: 'root',
@@ -9,6 +10,7 @@ import { DatabaseService } from './database.service';
 export class SettingsService {
   private readonly db = inject(DatabaseService);
   private readonly audio = inject(AudioService);
+  private readonly haptic = inject(HapticService);
 
   private readonly _settings = signal<AppSettings>(DEFAULT_SETTINGS);
   readonly settings = this._settings.asReadonly();
@@ -23,6 +25,7 @@ export class SettingsService {
         repeat: saved.repeat,
       });
       this.applyReducedMotionClass(saved.reducedMotionOverride);
+      this.haptic.setEnabled(saved.haptics ?? true);
       return saved;
     } catch {
       return DEFAULT_SETTINGS;
@@ -35,6 +38,9 @@ export class SettingsService {
 
     if (partial.reducedMotionOverride !== undefined) {
       this.applyReducedMotionClass(partial.reducedMotionOverride);
+    }
+    if (partial.haptics !== undefined) {
+      this.haptic.setEnabled(partial.haptics);
     }
 
     try {
@@ -66,6 +72,10 @@ export class SettingsService {
 
   async setReducedMotion(enabled: boolean): Promise<void> {
     await this.update({ reducedMotionOverride: enabled });
+  }
+
+  async setHaptics(enabled: boolean): Promise<void> {
+    await this.update({ haptics: enabled });
   }
 
   private applyReducedMotionClass(enabled: boolean): void {

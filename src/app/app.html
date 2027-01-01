@@ -28,12 +28,13 @@
     <app-circular-player
       [isPlaying]="audio.isPlaying()"
       [mode]="wheelNav.mode()"
-      (rotate)="onWheelRotate($event)"
+      [onRotateStep]="handleWheelRotate"
       (centerPress)="onWheelCenterPress()"
       (menuPress)="onWheelMenuPress()"
       (togglePlay)="audio.togglePlay()"
       (nextTrack)="audio.next(false)"
       (previousTrack)="audio.previous()"
+      (scrubDelta)="onWheelScrub($event)"
     />
   </section>
 </div>

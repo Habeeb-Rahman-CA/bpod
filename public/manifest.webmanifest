@@ -1,8 +1,9 @@
 {
+  "id": "/?app=bpod",
   "name": "bPod — Offline Music Player",
   "short_name": "bPod",
   "description": "Premium minimalist offline music player for locally owned audio, Quranic recitations, and nasheeds.",
-  "start_url": "/",
+  "start_url": "/player",
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait",

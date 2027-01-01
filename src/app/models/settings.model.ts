@@ -8,6 +8,7 @@ export interface AppSettings {
   lastPlayedTrack: string | null;
   lastPlaybackPosition: number; // seconds
   reducedMotionOverride: boolean;
+  haptics: boolean;
 }
 
 export const DEFAULT_SETTINGS: AppSettings = {
@@ -18,6 +19,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   lastPlayedTrack: null,
   lastPlaybackPosition: 0,
   reducedMotionOverride: false,
+  haptics: true,
 };
 
 export interface StorageEstimateInfo {

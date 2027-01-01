@@ -19,6 +19,13 @@ export class MediaSessionService {
   readonly isSupported =
     typeof navigator !== 'undefined' && 'mediaSession' in navigator;
 
+  private fallbackIconDataUrl: string | null = null;
+  private lastTrack: TrackMetadata | null = null;
+
+  constructor() {
+    void this.preloadFallbackIcon();
+  }
+
   registerHandlers(handlers: MediaSessionHandlers): void {
     if (!this.isSupported) return;
 
@@ -42,6 +49,7 @@ export class MediaSessionService {
   }
 
   updateMetadata(track: TrackMetadata | null): void {
+    this.lastTrack = track;
     if (!this.isSupported || typeof MediaMetadata === 'undefined') return;
 
     if (!track) {
@@ -51,10 +59,7 @@ export class MediaSessionService {
 
     const artwork: MediaImage[] = track.artwork
       ? [{ src: track.artwork, sizes: '512x512', type: 'image/jpeg' }]
-      : [
-          { src: 'icons/icon-192.png', sizes: '192x192', type: 'image/png' },
-          { src: 'icons/icon-512.png', sizes: '512x512', type: 'image/png' },
-        ];
+      : this.getDefaultArtwork();
 
     try {
       navigator.mediaSession.metadata = new MediaMetadata({
@@ -86,7 +91,10 @@ export class MediaSessionService {
     }
 
     if (!Number.isFinite(duration) || duration <= 0) return;
-    const clampedPosition = Math.min(duration, Math.max(0, Number.isFinite(position) ? position : 0));
+    const clampedPosition = Math.min(
+      duration,
+      Math.max(0, Number.isFinite(position) ? position : 0)
+    );
 
     try {
       navigator.mediaSession.setPositionState({
@@ -96,6 +104,43 @@ export class MediaSessionService {
       });
     } catch {
       // Safari can throw if position state is updated during track transition
+    }
+  }
+
+  private getDefaultArtwork(): MediaImage[] {
+    if (this.fallbackIconDataUrl) {
+      return [{ src: this.fallbackIconDataUrl, sizes: '512x512', type: 'image/png' }];
+    }
+
+    const origin = typeof window !== 'undefined' ? window.location.origin : '';
+    return [
+      { src: `${origin}/icons/icon-192.png`, sizes: '192x192', type: 'image/png' },
+      { src: `${origin}/icons/icon-512.png`, sizes: '512x512', type: 'image/png' },
+    ];
+  }
+
+  /**
+   * Cache bPod's app icon as a Data URL so iOS Dynamic Island & Lock Screen
+   * reliably render it even when completely offline or on nested routes.
+   */
+  private async preloadFallbackIcon(): Promise<void> {
+    if (typeof fetch === 'undefined' || typeof FileReader === 'undefined') return;
+    try {
+      const res = await fetch('/icons/icon-512.png');
+      if (!res.ok) return;
+      const blob = await res.blob();
+      const dataUrl = await new Promise<string>((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result));
+        reader.onerror = () => reject(reader.error);
+        reader.readAsDataURL(blob);
+      });
+      this.fallbackIconDataUrl = dataUrl;
+      if (this.lastTrack && !this.lastTrack.artwork) {
+        this.updateMetadata(this.lastTrack);
+      }
+    } catch {
+      // Fall back to absolute URLs
     }
   }
 

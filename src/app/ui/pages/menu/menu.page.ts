@@ -5,10 +5,7 @@ import {
   OnDestroy,
   OnInit,
   computed,
-  effect,
   inject,
-  signal,
-  untracked,
   viewChildren,
 } from '@angular/core';
 import { Router } from '@angular/router';
@@ -26,8 +23,8 @@ import { AudioService } from '../../../core/services/audio.service';
 import { LibraryService } from '../../../core/services/library.service';
 import { PlaylistService } from '../../../core/services/playlist.service';
 import { WheelNavigationService } from '../../../core/services/wheel-navigation.service';
-import { scrollItemIntoContainer } from '../../../core/utils/format.util';
-import { TopBarComponent } from '../../index';
+import { WheelListController } from '../../../core/utils/wheel-list.util';
+import { ScrollRailComponent, TopBarComponent } from '../../index';
 
 interface MenuEntry {
   id: string;
@@ -40,45 +37,57 @@ interface MenuEntry {
 @Component({
   selector: 'app-menu',
   standalone: true,
-  imports: [LucideAngularModule, TopBarComponent],
+  imports: [LucideAngularModule, TopBarComponent, ScrollRailComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'flex flex-1 min-h-0 flex-col' },
   template: `
     <section class="flex min-h-0 flex-1 flex-col px-6 pb-2">
       <app-top-bar class="mb-4 w-full shrink-0" />
 
-      <ul class="min-h-0 flex-1 space-y-1.5 overflow-y-auto" role="menu" aria-label="bPod main menu">
-        @for (item of menuItems(); track item.id; let idx = $index) {
-          <li
-            #menuRow
-            role="menuitem"
-            class="flex w-full items-center justify-between rounded-[var(--radius-md)] border border-transparent px-4 py-3.5 transition-colors duration-150"
-            [class.glass-row-focused]="focusedIndex() === idx"
-            [class.text-[var(--text-primary)]]="focusedIndex() === idx"
-            [class.text-[var(--text-secondary)]]="focusedIndex() !== idx"
-          >
-            <div class="flex items-center gap-4">
-              <lucide-icon
-                [img]="item.icon"
-                [size]="22"
-                [strokeWidth]="1.9"
-                [class.text-[var(--accent-primary)]]="focusedIndex() === idx"
-                [class.text-[var(--text-muted)]]="focusedIndex() !== idx"
-              />
-              <span class="text-[19px] font-medium tracking-[-0.018em]">
-                {{ item.label }}
-              </span>
-            </div>
+      <div class="relative flex min-h-0 flex-1 flex-col">
+        <ul
+          class="relative min-h-0 flex-1 space-y-1.5 overflow-y-auto py-1.5 pr-1"
+          role="menu"
+          aria-label="bPod main menu"
+        >
+          @for (item of menuItems(); track item.id; let idx = $index) {
+            <li
+              #menuRow
+              role="menuitem"
+              class="flex w-full items-center justify-between rounded-[var(--radius-md)] border border-transparent px-4 py-3.5 transition-colors duration-150"
+              [class.glass-row-focused]="wheelList.focusedIndex() === idx"
+              [class.text-[var(--text-primary)]]="wheelList.focusedIndex() === idx"
+              [class.text-[var(--text-secondary)]]="wheelList.focusedIndex() !== idx"
+            >
+              <div class="flex items-center gap-4">
+                <lucide-icon
+                  [img]="item.icon"
+                  [size]="22"
+                  [strokeWidth]="1.9"
+                  [class.text-[var(--accent-primary)]]="wheelList.focusedIndex() === idx"
+                  [class.text-[var(--text-muted)]]="wheelList.focusedIndex() !== idx"
+                />
+                <span class="text-[19px] font-medium tracking-[-0.018em]">
+                  {{ item.label }}
+                </span>
+              </div>
 
-            <div class="flex items-center gap-2 text-[14px] text-[var(--text-muted)]">
-              @if (item.meta) {
-                <span class="tabular-nums">{{ item.meta }}</span>
-              }
-              <lucide-icon [img]="chevronIcon" [size]="18" />
-            </div>
-          </li>
-        }
-      </ul>
+              <div class="flex items-center gap-2 text-[14px] text-[var(--text-muted)]">
+                @if (item.meta) {
+                  <span class="tabular-nums">{{ item.meta }}</span>
+                }
+                <lucide-icon [img]="chevronIcon" [size]="18" />
+              </div>
+            </li>
+          }
+        </ul>
+
+        <app-scroll-rail
+          [index]="wheelList.focusedIndex()"
+          [total]="menuItems().length"
+          [visibleThreshold]="5"
+        />
+      </div>
     </section>
   `,
 })
@@ -90,11 +99,7 @@ export class MenuComponent implements OnInit, OnDestroy {
   private readonly router = inject(Router);
 
   protected readonly chevronIcon = ChevronRight;
-  protected readonly focusedIndex = signal(0);
-
   private readonly menuRows = viewChildren<ElementRef<HTMLElement>>('menuRow');
-  private lastRotateSeq = 0;
-  private lastMenuSeq = 0;
 
   protected readonly menuItems = computed<MenuEntry[]>(() => {
     const tracks = this.library.tracks().length;
@@ -139,39 +144,19 @@ export class MenuComponent implements OnInit, OnDestroy {
     ];
   });
 
-  constructor() {
-    this.lastRotateSeq = this.wheelNav.rotateTick()?.seq ?? 0;
-    this.lastMenuSeq = this.wheelNav.menuSeq();
-
-    effect(() => {
-      const tick = this.wheelNav.rotateTick();
-      if (!tick || tick.seq === this.lastRotateSeq) return;
-      this.lastRotateSeq = tick.seq;
-
-      const len = untracked(() => this.menuItems().length);
-      const delta = tick.direction === 'cw' ? 1 : -1;
-      const nextIdx = Math.min(len - 1, Math.max(0, untracked(() => this.focusedIndex()) + delta));
-      this.focusedIndex.set(nextIdx);
-      scrollItemIntoContainer(this.menuRows()[nextIdx]?.nativeElement);
-    });
-
-    effect(() => {
-      const seq = this.wheelNav.menuSeq();
-      if (seq === this.lastMenuSeq) return;
-      this.lastMenuSeq = seq;
-      void this.router.navigate(['/player']);
-    });
-  }
+  protected readonly wheelList = new WheelListController(this.wheelNav, {
+    storageKey: () => 'menu',
+    itemCount: computed(() => this.menuItems().length),
+    rows: this.menuRows,
+    onSelect: (idx) => this.menuItems()[idx]?.action(),
+    onMenu: () => void this.router.navigate(['/player']),
+  });
 
   ngOnInit(): void {
-    // Synchronous handler preserves iOS user activation for Import Music file picker
-    this.wheelNav.registerSelectHandler(() => {
-      const target = this.menuItems()[this.focusedIndex()];
-      target?.action();
-    });
+    this.wheelList.attach();
   }
 
   ngOnDestroy(): void {
-    this.wheelNav.registerSelectHandler(null);
+    this.wheelList.detach();
   }
 }

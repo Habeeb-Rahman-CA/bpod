@@ -5,10 +5,8 @@ import {
   OnDestroy,
   OnInit,
   computed,
-  effect,
   inject,
   signal,
-  untracked,
   viewChildren,
 } from '@angular/core';
 import { Router } from '@angular/router';
@@ -18,8 +16,9 @@ import { LibraryService } from '../../../core/services/library.service';
 import { SettingsService } from '../../../core/services/settings.service';
 import { StorageService } from '../../../core/services/storage.service';
 import { WheelNavigationService } from '../../../core/services/wheel-navigation.service';
-import { formatBytes, scrollItemIntoContainer } from '../../../core/utils/format.util';
-import { PageHeaderComponent } from '../../index';
+import { formatBytes } from '../../../core/utils/format.util';
+import { WheelListController } from '../../../core/utils/wheel-list.util';
+import { PageHeaderComponent, ScrollRailComponent } from '../../index';
 
 interface SettingRow {
   id: string;
@@ -32,39 +31,47 @@ interface SettingRow {
 @Component({
   selector: 'app-settings',
   standalone: true,
-  imports: [PageHeaderComponent],
+  imports: [PageHeaderComponent, ScrollRailComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'flex flex-1 min-h-0 flex-col' },
   template: `
     <section class="flex min-h-0 flex-1 flex-col px-6 pb-2">
       <app-page-header class="shrink-0" title="Settings" />
 
-      <ul class="mt-4 min-h-0 flex-1 space-y-1.5 overflow-y-auto">
-        @for (row of rows(); track row.id; let idx = $index) {
-          <li
-            #settingRow
-            class="flex items-center justify-between rounded-[var(--radius-md)] border border-transparent px-4 py-4 transition-colors duration-150"
-            [class.glass-row-focused]="focusedIndex() === idx"
-          >
-            <span
-              class="text-[18px] font-medium tracking-[-0.016em]"
-              [class.text-[var(--danger)]]="row.danger"
-              [class.text-[var(--text-primary)]]="!row.danger && focusedIndex() === idx"
-              [class.text-[var(--text-secondary)]]="!row.danger && focusedIndex() !== idx"
+      <div class="relative mt-3 flex min-h-0 flex-1 flex-col">
+        <ul class="relative min-h-0 flex-1 space-y-1.5 overflow-y-auto py-1.5 pr-2">
+          @for (row of rows(); track row.id; let idx = $index) {
+            <li
+              #settingRow
+              class="flex items-center justify-between rounded-[var(--radius-md)] border border-transparent px-4 py-4 transition-colors duration-150"
+              [class.glass-row-focused]="wheelList.focusedIndex() === idx"
             >
-              {{ row.label }}
-            </span>
-            <span
-              class="tabular-nums text-[15px] capitalize"
-              [class.text-[var(--danger)]]="row.danger"
-              [class.text-[var(--accent-primary)]]="!row.danger && focusedIndex() === idx"
-              [class.text-[var(--text-muted)]]="!row.danger && focusedIndex() !== idx"
-            >
-              {{ row.value }}
-            </span>
-          </li>
-        }
-      </ul>
+              <span
+                class="text-[18px] font-medium tracking-[-0.016em]"
+                [class.text-[var(--danger)]]="row.danger"
+                [class.text-[var(--text-primary)]]="!row.danger && wheelList.focusedIndex() === idx"
+                [class.text-[var(--text-secondary)]]="!row.danger && wheelList.focusedIndex() !== idx"
+              >
+                {{ row.label }}
+              </span>
+              <span
+                class="tabular-nums text-[15px] capitalize"
+                [class.text-[var(--danger)]]="row.danger"
+                [class.text-[var(--accent-primary)]]="!row.danger && wheelList.focusedIndex() === idx"
+                [class.text-[var(--text-muted)]]="!row.danger && wheelList.focusedIndex() !== idx"
+              >
+                {{ row.value }}
+              </span>
+            </li>
+          }
+        </ul>
+
+        <app-scroll-rail
+          [index]="wheelList.focusedIndex()"
+          [total]="rows().length"
+          [visibleThreshold]="5"
+        />
+      </div>
 
       <footer class="mt-3 flex shrink-0 flex-col gap-2 px-3.5 text-[12px] text-[var(--text-muted)]">
         <div class="flex items-center justify-between">
@@ -90,12 +97,8 @@ export class SettingsComponent implements OnInit, OnDestroy {
   private readonly router = inject(Router);
 
   protected readonly version = APP_VERSION;
-  protected readonly focusedIndex = signal(0);
   protected readonly confirmingClear = signal(false);
-
   private readonly settingRows = viewChildren<ElementRef<HTMLElement>>('settingRow');
-  private lastRotateSeq = 0;
-  private lastMenuSeq = 0;
 
   protected readonly rows = computed<SettingRow[]>(() => [
     {
@@ -109,6 +112,13 @@ export class SettingsComponent implements OnInit, OnDestroy {
       label: 'Repeat',
       value: this.audio.repeat(),
       action: () => void this.settingsService.cycleRepeat(),
+    },
+    {
+      id: 'haptics',
+      label: 'Haptics',
+      value: this.settingsService.settings().haptics ? 'On' : 'Off',
+      action: () =>
+        void this.settingsService.setHaptics(!this.settingsService.settings().haptics),
     },
     {
       id: 'motion',
@@ -142,45 +152,28 @@ export class SettingsComponent implements OnInit, OnDestroy {
     },
   ]);
 
-  constructor() {
-    this.lastRotateSeq = this.wheelNav.rotateTick()?.seq ?? 0;
-    this.lastMenuSeq = this.wheelNav.menuSeq();
-
-    effect(() => {
-      const tick = this.wheelNav.rotateTick();
-      if (!tick || tick.seq === this.lastRotateSeq) return;
-      this.lastRotateSeq = tick.seq;
-
-      this.confirmingClear.set(false);
-      const len = untracked(() => this.rows().length);
-      const delta = tick.direction === 'cw' ? 1 : -1;
-      const nextIdx = Math.min(len - 1, Math.max(0, untracked(() => this.focusedIndex()) + delta));
-      this.focusedIndex.set(nextIdx);
-      scrollItemIntoContainer(this.settingRows()[nextIdx]?.nativeElement);
-    });
-
-    effect(() => {
-      const seq = this.wheelNav.menuSeq();
-      if (seq === this.lastMenuSeq) return;
-      this.lastMenuSeq = seq;
-
-      if (untracked(() => this.confirmingClear())) {
+  protected readonly wheelList = new WheelListController(this.wheelNav, {
+    storageKey: () => 'settings',
+    itemCount: computed(() => this.rows().length),
+    rows: this.settingRows,
+    onMove: () => this.confirmingClear.set(false),
+    onSelect: (idx) => this.rows()[idx]?.action(),
+    onMenu: () => {
+      if (this.confirmingClear()) {
         this.confirmingClear.set(false);
       } else {
         void this.router.navigate(['/menu']);
       }
-    });
-  }
+    },
+  });
 
   ngOnInit(): void {
     void this.storage.refreshEstimate();
-    this.wheelNav.registerSelectHandler(() => {
-      this.rows()[this.focusedIndex()]?.action();
-    });
+    this.wheelList.attach();
   }
 
   ngOnDestroy(): void {
-    this.wheelNav.registerSelectHandler(null);
+    this.wheelList.detach();
   }
 
   protected formatSize(bytes: number): string {

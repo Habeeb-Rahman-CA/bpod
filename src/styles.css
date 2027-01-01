@@ -33,9 +33,17 @@
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     -webkit-tap-highlight-color: transparent;
+    -webkit-touch-callout: none;
+    touch-action: manipulation;
     overflow: hidden;
     overscroll-behavior: none;
     color-scheme: dark;
+  }
+
+  img,
+  svg {
+    -webkit-user-drag: none;
+    -webkit-touch-callout: none;
   }
 
   h1,
