@@ -25,7 +25,7 @@ import { prefersReducedMotion } from '../../core/utils/format.util';
     >
       <div #content class="flex items-center justify-center">
         <span
-          class="bpod-wordmark font-display text-[36px] leading-none tracking-[-0.04em]"
+          class="bpod-wordmark font-display text-[56px] leading-none tracking-[-0.045em] sm:text-[64px]"
           aria-label="bPod"
         ><span class="font-normal">b</span><span class="font-semibold">Pod</span></span>
       </div>

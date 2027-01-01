@@ -12,6 +12,7 @@ import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
 import { Subscription, filter } from 'rxjs';
 import { AudioService } from './core/services/audio.service';
 import { LibraryService } from './core/services/library.service';
+import { PwaUpdateService } from './core/services/pwa-update.service';
 import { WheelNavigationService } from './core/services/wheel-navigation.service';
 import { CircularPlayerComponent, SplashScreenComponent } from './ui';
 
@@ -30,11 +31,13 @@ export class App implements OnInit, OnDestroy {
   protected readonly showSplash = signal(true);
 
   private readonly router = inject(Router);
+  private readonly pwaUpdate = inject(PwaUpdateService);
   private readonly fileInput = viewChild<ElementRef<HTMLInputElement>>('globalFileInput');
   private routerSub: Subscription | null = null;
 
   ngOnInit(): void {
     void this.library.initialize();
+    this.pwaUpdate.initialize();
     this.wheelNav.registerImportPicker(() => this.openImportPicker());
     this.syncRouteToWheel(this.router.url);
 
