@@ -10,7 +10,7 @@ import { AlbumArtworkComponent } from './album-artwork.component';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div
-      class="flex items-center gap-2 rounded-[var(--radius-sm)] border border-transparent px-2.5 py-2 transition-colors duration-150"
+      class="flex items-center gap-3 rounded-[var(--radius-sm)] border border-transparent px-3 py-2.5 transition-colors duration-150"
       [class.glass-row-focused]="focused()"
     >
       <button
@@ -26,17 +26,17 @@ import { AlbumArtworkComponent } from './album-artwork.component';
         />
         <div class="min-w-0 flex-1">
           <p
-            class="truncate text-[16px] font-medium tracking-[-0.015em]"
+            class="truncate text-[17px] font-medium tracking-[-0.016em]"
             [class.text-[var(--accent-primary)]]="active()"
             [class.text-[var(--text-primary)]]="!active()"
           >
             {{ track().title }}
           </p>
-          <p class="truncate text-[13px] text-[var(--text-secondary)]">
+          <p class="truncate text-[14px] text-[var(--text-secondary)]">
             {{ track().artist }}
           </p>
         </div>
-        <span class="tabular-nums shrink-0 text-xs text-[var(--text-muted)]">
+        <span class="tabular-nums shrink-0 text-[13px] text-[var(--text-muted)]">
           {{ formatTime(track().duration) }}
         </span>
       </button>

@@ -22,7 +22,7 @@ import { isIOSDevice, prefersReducedMotion } from '../../core/utils/format.util'
       type="button"
       (click)="audioOutput.detectOutput(false)"
       [attr.aria-label]="'Audio output: ' + audioOutput.output().label"
-      class="no-select glass-interactive inline-flex h-7 max-w-[190px] cursor-pointer items-center gap-1.5 rounded-full border px-3 text-[11px] font-medium tracking-[-0.01em]"
+      class="no-select glass-interactive inline-flex h-8 max-w-[200px] cursor-pointer items-center gap-1.5 rounded-full border px-3.5 text-[13px] font-medium tracking-[-0.01em]"
       [class.border-[var(--accent-border)]]="audioOutput.isHeadphonesConnected()"
       [class.bg-[var(--accent-soft)]]="audioOutput.isHeadphonesConnected()"
       [class.text-[var(--accent-primary)]]="audioOutput.isHeadphonesConnected()"
@@ -32,7 +32,7 @@ import { isIOSDevice, prefersReducedMotion } from '../../core/utils/format.util'
     >
       <lucide-icon
         [img]="audioOutput.isHeadphonesConnected() ? headphonesIcon : (isIOS ? iphoneIcon : speakerIcon)"
-        [size]="13"
+        [size]="15"
         [strokeWidth]="2"
         class="shrink-0"
       />

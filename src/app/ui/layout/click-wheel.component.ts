@@ -45,7 +45,7 @@ const TAP_ANGLE_THRESHOLD = 9;
         (pointerup)="onPointerUp($event)"
         (pointercancel)="onPointerCancel($event)"
         (keydown)="onKeyDown($event)"
-        class="wheel-ring relative flex h-[204px] w-[204px] cursor-grab items-center justify-center rounded-full active:cursor-grabbing sm:h-[220px] sm:w-[220px]"
+        class="wheel-ring relative flex h-[268px] w-[268px] cursor-grab items-center justify-center rounded-full active:cursor-grabbing sm:h-[288px] sm:w-[288px]"
         [class.wheel-ring-dragging]="isDragging()"
       >
         <!-- Minimal single orbital pip (rotates smoothly with finger) -->
@@ -57,16 +57,16 @@ const TAP_ANGLE_THRESHOLD = 9;
         >
           <circle
             cx="124"
-            cy="12"
-            r="2.6"
+            cy="11"
+            r="3.2"
             style="fill: var(--accent-primary)"
-            [attr.opacity]="isDragging() ? 0.95 : 0.45"
+            [attr.opacity]="isDragging() ? 0.95 : 0.5"
           />
         </svg>
 
         <!-- 12 o'clock: MENU -->
         <span
-          class="pointer-events-none absolute top-4 text-[10px] font-semibold tracking-[0.14em] transition-colors duration-150"
+          class="pointer-events-none absolute top-5 text-[12px] font-semibold tracking-[0.14em] transition-colors duration-150"
           [class.text-[var(--accent-primary)]]="activeZone() === 'menu'"
           [class.text-[var(--text-muted)]]="activeZone() !== 'menu'"
           aria-hidden="true"
@@ -76,35 +76,35 @@ const TAP_ANGLE_THRESHOLD = 9;
 
         <!-- 9 o'clock: Previous -->
         <span
-          class="pointer-events-none absolute left-4 flex items-center justify-center transition-colors duration-150"
+          class="pointer-events-none absolute left-5 flex items-center justify-center transition-colors duration-150"
           [class.text-[var(--accent-primary)]]="activeZone() === 'prev'"
           [class.text-[var(--text-muted)]]="activeZone() !== 'prev'"
           aria-hidden="true"
         >
-          <lucide-icon [img]="skipBackIcon" [size]="14" [strokeWidth]="1.8" class="icon-filled" />
+          <lucide-icon [img]="skipBackIcon" [size]="18" [strokeWidth]="1.8" class="icon-filled" />
         </span>
 
         <!-- 3 o'clock: Next -->
         <span
-          class="pointer-events-none absolute right-4 flex items-center justify-center transition-colors duration-150"
+          class="pointer-events-none absolute right-5 flex items-center justify-center transition-colors duration-150"
           [class.text-[var(--accent-primary)]]="activeZone() === 'next'"
           [class.text-[var(--text-muted)]]="activeZone() !== 'next'"
           aria-hidden="true"
         >
-          <lucide-icon [img]="skipForwardIcon" [size]="14" [strokeWidth]="1.8" class="icon-filled" />
+          <lucide-icon [img]="skipForwardIcon" [size]="18" [strokeWidth]="1.8" class="icon-filled" />
         </span>
 
         <!-- 6 o'clock: Play / Pause (only in list mode) -->
         @if (mode() === 'list') {
           <span
-            class="pointer-events-none absolute bottom-4 flex items-center justify-center transition-colors duration-150"
+            class="pointer-events-none absolute bottom-5 flex items-center justify-center transition-colors duration-150"
             [class.text-[var(--accent-primary)]]="activeZone() === 'play'"
             [class.text-[var(--text-muted)]]="activeZone() !== 'play'"
             aria-hidden="true"
           >
             <lucide-icon
               [img]="isPlaying() ? pauseIcon : playIcon"
-              [size]="13"
+              [size]="16"
               [strokeWidth]="1.8"
               class="icon-filled"
             />
@@ -119,15 +119,15 @@ const TAP_ANGLE_THRESHOLD = 9;
           "
           (pointerdown)="$event.stopPropagation()"
           (click)="onCenterClick($event)"
-          class="center-btn relative z-10 flex h-[86px] w-[86px] cursor-pointer items-center justify-center rounded-full text-[var(--text-primary)] transition-transform duration-150 active:scale-95 sm:h-[94px] sm:w-[94px]"
+          class="center-btn relative z-10 flex h-[108px] w-[108px] cursor-pointer items-center justify-center rounded-full text-[var(--text-primary)] transition-transform duration-150 active:scale-95 sm:h-[116px] sm:w-[116px]"
           [class.center-btn-playing]="mode() === 'player' && isPlaying()"
         >
           @if (mode() === 'list') {
-            <span class="h-2 w-2 rounded-full bg-[var(--accent-primary)]/75" aria-hidden="true"></span>
+            <span class="h-2.5 w-2.5 rounded-full bg-[var(--accent-primary)]/80" aria-hidden="true"></span>
           } @else {
             <lucide-icon
               [img]="isPlaying() ? pauseIcon : playIcon"
-              [size]="26"
+              [size]="34"
               [strokeWidth]="1.6"
               class="icon-filled"
               [class.translate-x-[2px]]="!isPlaying()"
@@ -272,7 +272,7 @@ export class CircularPlayerComponent implements AfterViewInit, OnDestroy {
       const dy = event.clientY - (rect.top + rect.height / 2);
       const dist = Math.hypot(dx, dy);
 
-      if (dist > 44) {
+      if (dist > 56) {
         if (Math.abs(dy) > Math.abs(dx)) {
           if (dy < 0) {
             this.flashZone('menu');

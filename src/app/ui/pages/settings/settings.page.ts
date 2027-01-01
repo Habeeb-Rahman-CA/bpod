@@ -38,15 +38,15 @@ interface SettingRow {
     <section class="flex flex-col px-5 pt-2 pb-4">
       <app-page-header title="Settings" />
 
-      <ul class="mt-4 space-y-1">
+      <ul class="mt-4 space-y-1.5">
         @for (row of rows(); track row.id; let idx = $index) {
           <li
             #settingRow
-            class="flex items-center justify-between rounded-[var(--radius-sm)] border border-transparent px-3.5 py-3 transition-colors duration-150"
+            class="flex items-center justify-between rounded-[var(--radius-md)] border border-transparent px-4 py-4 transition-colors duration-150"
             [class.glass-row-focused]="focusedIndex() === idx"
           >
             <span
-              class="text-[16px] font-medium tracking-[-0.015em]"
+              class="text-[18px] font-medium tracking-[-0.016em]"
               [class.text-[var(--danger)]]="row.danger"
               [class.text-[var(--text-primary)]]="!row.danger && focusedIndex() === idx"
               [class.text-[var(--text-secondary)]]="!row.danger && focusedIndex() !== idx"
@@ -54,7 +54,7 @@ interface SettingRow {
               {{ row.label }}
             </span>
             <span
-              class="tabular-nums text-[14px] capitalize"
+              class="tabular-nums text-[15px] capitalize"
               [class.text-[var(--danger)]]="row.danger"
               [class.text-[var(--accent-primary)]]="!row.danger && focusedIndex() === idx"
               [class.text-[var(--text-muted)]]="!row.danger && focusedIndex() !== idx"

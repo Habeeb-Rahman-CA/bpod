@@ -26,6 +26,7 @@ import { AudioService } from '../../../core/services/audio.service';
 import { LibraryService } from '../../../core/services/library.service';
 import { PlaylistService } from '../../../core/services/playlist.service';
 import { WheelNavigationService } from '../../../core/services/wheel-navigation.service';
+import { TopBarComponent } from '../../index';
 
 interface MenuEntry {
   id: string;
@@ -38,45 +39,40 @@ interface MenuEntry {
 @Component({
   selector: 'app-menu',
   standalone: true,
-  imports: [LucideAngularModule],
+  imports: [LucideAngularModule, TopBarComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <section class="flex flex-col px-5 pt-2 pb-4">
-      <header class="mb-5 px-2">
-        <span
-          class="bpod-wordmark font-display text-[26px] leading-none tracking-[-0.035em]"
-          aria-label="bPod"
-        ><span class="font-normal">b</span><span class="font-semibold">Pod</span></span>
-      </header>
+    <section class="flex flex-col px-6 pt-1 pb-4">
+      <app-top-bar class="mb-5 w-full" />
 
-      <ul class="space-y-1" role="menu" aria-label="bPod main menu">
+      <ul class="space-y-1.5" role="menu" aria-label="bPod main menu">
         @for (item of menuItems(); track item.id; let idx = $index) {
           <li
             #menuRow
             role="menuitem"
-            class="flex w-full items-center justify-between rounded-[var(--radius-sm)] border border-transparent px-3.5 py-3.5 transition-colors duration-150"
+            class="flex w-full items-center justify-between rounded-[var(--radius-md)] border border-transparent px-4 py-4 transition-colors duration-150"
             [class.glass-row-focused]="focusedIndex() === idx"
             [class.text-[var(--text-primary)]]="focusedIndex() === idx"
             [class.text-[var(--text-secondary)]]="focusedIndex() !== idx"
           >
-            <div class="flex items-center gap-3.5">
+            <div class="flex items-center gap-4">
               <lucide-icon
                 [img]="item.icon"
-                [size]="19"
+                [size]="22"
                 [strokeWidth]="1.9"
                 [class.text-[var(--accent-primary)]]="focusedIndex() === idx"
                 [class.text-[var(--text-muted)]]="focusedIndex() !== idx"
               />
-              <span class="text-[17px] font-medium tracking-[-0.018em]">
+              <span class="text-[19px] font-medium tracking-[-0.018em]">
                 {{ item.label }}
               </span>
             </div>
 
-            <div class="flex items-center gap-1.5 text-[13px] text-[var(--text-muted)]">
+            <div class="flex items-center gap-2 text-[14px] text-[var(--text-muted)]">
               @if (item.meta) {
                 <span class="tabular-nums">{{ item.meta }}</span>
               }
-              <lucide-icon [img]="chevronIcon" [size]="16" />
+              <lucide-icon [img]="chevronIcon" [size]="18" />
             </div>
           </li>
         }

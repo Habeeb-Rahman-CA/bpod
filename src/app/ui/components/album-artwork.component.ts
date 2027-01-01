@@ -92,28 +92,28 @@ export class AlbumArtworkComponent {
   protected readonly sizeClasses = computed(() => {
     switch (this.size()) {
       case 'xs':
-        return 'h-11 w-11 rounded-[12px]';
+        return 'h-12 w-12 rounded-[14px]';
       case 'sm':
-        return 'h-14 w-14 rounded-[14px]';
+        return 'h-16 w-16 rounded-[16px]';
       case 'md':
-        return 'h-24 w-24 rounded-[20px]';
+        return 'h-28 w-28 rounded-[22px]';
       case 'lg':
       default:
-        return 'h-36 w-36 sm:h-40 sm:w-40 rounded-[26px]';
+        return 'h-[212px] w-[212px] sm:h-[232px] sm:w-[232px] rounded-[30px]';
     }
   });
 
   protected readonly iconSize = computed(() => {
     switch (this.size()) {
       case 'xs':
-        return 18;
+        return 20;
       case 'sm':
-        return 22;
+        return 24;
       case 'md':
-        return 30;
+        return 34;
       case 'lg':
       default:
-        return 42;
+        return 56;
     }
   });
 

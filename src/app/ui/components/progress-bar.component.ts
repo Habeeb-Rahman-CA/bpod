@@ -38,8 +38,8 @@ import { formatDuration } from '../../core/utils/format.util';
         <!-- Ultra-thin track rail -->
         <div
           class="relative w-full overflow-hidden rounded-full bg-[var(--glass-rail)] transition-all duration-150"
-          [class.h-[5px]]="isScrubbing()"
-          [class.h-[3px]]="!isScrubbing()"
+          [class.h-[6px]]="isScrubbing()"
+          [class.h-[4px]]="!isScrubbing()"
         >
           <div
             class="h-full rounded-full bg-[var(--accent-primary)]"
@@ -63,7 +63,7 @@ import { formatDuration } from '../../core/utils/format.util';
 
       <!-- Timestamps -->
       <div
-        class="tabular-nums mt-0.5 flex items-center justify-between text-[11px] font-medium text-[var(--text-muted)]"
+        class="tabular-nums mt-1 flex items-center justify-between text-[12px] font-medium text-[var(--text-muted)]"
       >
         <span>{{ formattedCurrent() }}</span>
         <span>{{ formattedDuration() }}</span>

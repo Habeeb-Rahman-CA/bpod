@@ -1,5 +1,6 @@
 export { CircularPlayerComponent } from './layout/click-wheel.component';
 export { SplashScreenComponent } from './layout/splash-screen.component';
+export { TopBarComponent } from './layout/top-bar.component';
 export { AlbumArtworkComponent } from './components/album-artwork.component';
 export { AudioOutputPillComponent } from './components/audio-output-pill.component';
 export { EmptyStateComponent } from './components/empty-state.component';

@@ -68,12 +68,12 @@ import { EmptyStateComponent, PageHeaderComponent, TrackRowComponent } from '../
           <!-- Auto-named playlist creator (zero keyboard) -->
           <li
             #listRow
-            class="flex items-center justify-between rounded-[var(--radius-sm)] border border-transparent px-3.5 py-3 transition-colors duration-150"
+            class="flex items-center justify-between rounded-[var(--radius-md)] border border-transparent px-4 py-4 transition-colors duration-150"
             [class.glass-row-focused]="focusedIndex() === 0"
           >
-            <div class="flex items-center gap-3">
-              <lucide-icon [img]="plusIcon" [size]="18" [strokeWidth]="2" class="text-[var(--accent-primary)]" />
-              <span class="text-[16px] font-medium tracking-[-0.015em] text-[var(--text-primary)]">
+            <div class="flex items-center gap-3.5">
+              <lucide-icon [img]="plusIcon" [size]="20" [strokeWidth]="2" class="text-[var(--accent-primary)]" />
+              <span class="text-[18px] font-medium tracking-[-0.016em] text-[var(--text-primary)]">
                 New Playlist
               </span>
             </div>
@@ -83,24 +83,24 @@ import { EmptyStateComponent, PageHeaderComponent, TrackRowComponent } from '../
             @let rowIndex = idx + 1;
             <li
               #listRow
-              class="flex w-full items-center justify-between rounded-[var(--radius-sm)] border border-transparent px-3.5 py-3 transition-colors duration-150"
+              class="flex w-full items-center justify-between rounded-[var(--radius-md)] border border-transparent px-4 py-4 transition-colors duration-150"
               [class.glass-row-focused]="focusedIndex() === rowIndex"
             >
-              <div class="flex min-w-0 items-center gap-3">
+              <div class="flex min-w-0 items-center gap-3.5">
                 <lucide-icon
                   [img]="listIcon"
-                  [size]="18"
+                  [size]="20"
                   [strokeWidth]="1.9"
                   [class.text-[var(--accent-primary)]]="focusedIndex() === rowIndex"
                   [class.text-[var(--text-muted)]]="focusedIndex() !== rowIndex"
                 />
-                <span class="truncate text-[16px] font-medium tracking-[-0.015em] text-[var(--text-primary)]">
+                <span class="truncate text-[18px] font-medium tracking-[-0.016em] text-[var(--text-primary)]">
                   {{ playlist.name }}
                 </span>
               </div>
-              <div class="flex shrink-0 items-center gap-1.5 text-[13px] text-[var(--text-muted)]">
+              <div class="flex shrink-0 items-center gap-2 text-[14px] text-[var(--text-muted)]">
                 <span class="tabular-nums">{{ playlist.trackIds.length }}</span>
-                <lucide-icon [img]="chevronIcon" [size]="16" />
+                <lucide-icon [img]="chevronIcon" [size]="18" />
               </div>
             </li>
           }

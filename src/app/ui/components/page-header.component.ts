@@ -8,7 +8,7 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
     <header class="flex items-center justify-between gap-3">
       <div class="min-w-0">
         <h1
-          class="truncate font-display text-[28px] font-bold leading-tight tracking-[-0.028em] text-[var(--text-primary)]"
+          class="truncate font-display text-[32px] font-bold leading-tight tracking-[-0.03em] text-[var(--text-primary)]"
         >
           {{ title() }}
         </h1>
