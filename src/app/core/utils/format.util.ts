@@ -51,17 +51,6 @@ export function isIOSDevice(): boolean {
   );
 }
 
-export function isStandalonePWA(): boolean {
-  if (typeof window === 'undefined') {
-    return false;
-  }
-  const nav = navigator as Navigator & { standalone?: boolean };
-  return (
-    nav.standalone === true ||
-    window.matchMedia('(display-mode: standalone)').matches
-  );
-}
-
 const scrollTargets = new WeakMap<HTMLElement, number>();
 
 /**

@@ -194,13 +194,7 @@ export class AudioService implements OnDestroy {
     this._error.set(null);
     try {
       await this.audio.play();
-    } catch (err) {
-      const error = err as DOMException;
-      if (error?.name === 'NotAllowedError') {
-        this._error.set('Press play to start audio.');
-      } else if (error?.name !== 'AbortError') {
-        this._error.set('Unable to play this audio file.');
-      }
+    } catch {
       this._isPlaying.set(false);
       this.mediaSession.updatePlaybackState('paused');
     }

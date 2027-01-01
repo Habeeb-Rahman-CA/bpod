@@ -9,22 +9,13 @@ import {
   viewChildren,
 } from '@angular/core';
 import { Router } from '@angular/router';
-import {
-  ChevronRight,
-  Disc3,
-  Library,
-  ListMusic,
-  LucideAngularModule,
-  LucideIconData,
-  Plus,
-  Settings,
-} from 'lucide-angular';
+import { Disc3, Library, ListMusic, LucideIconData, Plus, Settings } from 'lucide-angular';
 import { AudioService } from '../../../core/services/audio.service';
 import { LibraryService } from '../../../core/services/library.service';
 import { PlaylistService } from '../../../core/services/playlist.service';
 import { WheelNavigationService } from '../../../core/services/wheel-navigation.service';
 import { WheelListController } from '../../../core/utils/wheel-list.util';
-import { ScrollRailComponent, TopBarComponent } from '../../index';
+import { ListRowComponent, ScrollRailComponent, TopBarComponent } from '../../index';
 
 interface MenuEntry {
   id: string;
@@ -37,7 +28,7 @@ interface MenuEntry {
 @Component({
   selector: 'app-menu',
   standalone: true,
-  imports: [LucideAngularModule, TopBarComponent, ScrollRailComponent],
+  imports: [TopBarComponent, ListRowComponent, ScrollRailComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'flex flex-1 min-h-0 flex-col' },
   template: `
@@ -51,33 +42,14 @@ interface MenuEntry {
           aria-label="bPod main menu"
         >
           @for (item of menuItems(); track item.id; let idx = $index) {
-            <li
-              #menuRow
-              role="menuitem"
-              class="flex w-full items-center justify-between rounded-[var(--radius-md)] border border-transparent px-4 py-3.5 transition-colors duration-150"
-              [class.glass-row-focused]="wheelList.focusedIndex() === idx"
-              [class.text-[var(--text-primary)]]="wheelList.focusedIndex() === idx"
-              [class.text-[var(--text-secondary)]]="wheelList.focusedIndex() !== idx"
-            >
-              <div class="flex items-center gap-4">
-                <lucide-icon
-                  [img]="item.icon"
-                  [size]="22"
-                  [strokeWidth]="1.9"
-                  [class.text-[var(--accent-primary)]]="wheelList.focusedIndex() === idx"
-                  [class.text-[var(--text-muted)]]="wheelList.focusedIndex() !== idx"
-                />
-                <span class="text-[19px] font-medium tracking-[-0.018em]">
-                  {{ item.label }}
-                </span>
-              </div>
-
-              <div class="flex items-center gap-2 text-[14px] text-[var(--text-muted)]">
-                @if (item.meta) {
-                  <span class="tabular-nums">{{ item.meta }}</span>
-                }
-                <lucide-icon [img]="chevronIcon" [size]="18" />
-              </div>
+            <li #menuRow role="menuitem">
+              <app-list-row
+                [label]="item.label"
+                [meta]="item.meta"
+                [icon]="item.icon"
+                [focused]="wheelList.focusedIndex() === idx"
+                [chevron]="true"
+              />
             </li>
           }
         </ul>
@@ -98,7 +70,6 @@ export class MenuComponent implements OnInit, OnDestroy {
   private readonly wheelNav = inject(WheelNavigationService);
   private readonly router = inject(Router);
 
-  protected readonly chevronIcon = ChevronRight;
   private readonly menuRows = viewChildren<ElementRef<HTMLElement>>('menuRow');
 
   protected readonly menuItems = computed<MenuEntry[]>(() => {

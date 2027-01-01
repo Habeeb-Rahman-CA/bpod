@@ -197,7 +197,6 @@ export class CircularPlayerComponent implements AfterViewInit, OnDestroy {
   /** Optional synchronous rotation handler returning whether focus moved or hit an edge */
   readonly onRotateStep = input<((dir: 'cw' | 'ccw') => WheelStepResult) | null>(null);
 
-  readonly rotate = output<'cw' | 'ccw'>();
   readonly centerPress = output<void>();
   readonly menuPress = output<void>();
   readonly togglePlay = output<void>();
@@ -469,23 +468,18 @@ export class CircularPlayerComponent implements AfterViewInit, OnDestroy {
 
   private dispatchStep(dir: 'cw' | 'ccw'): void {
     const syncFn = this.onRotateStep();
-    if (syncFn) {
-      const result = syncFn(dir);
-      if (result === 'moved') {
-        this.lastBoundaryDir = null;
-        this.haptic.tick();
-        this.pulseWheel();
-      } else if (result === 'boundary' && this.lastBoundaryDir !== dir) {
-        // Fire one subtle stop tick when hitting the top/bottom edge, then stay quiet
-        this.lastBoundaryDir = dir;
-        this.haptic.tick();
-      }
-      return;
-    }
+    if (!syncFn) return;
 
-    this.haptic.tick();
-    this.rotate.emit(dir);
-    this.pulseWheel();
+    const result = syncFn(dir);
+    if (result === 'moved') {
+      this.lastBoundaryDir = null;
+      this.haptic.tick();
+      this.pulseWheel();
+    } else if (result === 'boundary' && this.lastBoundaryDir !== dir) {
+      // Fire one subtle stop tick when hitting the top/bottom edge, then stay quiet
+      this.lastBoundaryDir = dir;
+      this.haptic.tick();
+    }
   }
 
   private flashZone(zone: 'menu' | 'prev' | 'next' | 'play'): void {

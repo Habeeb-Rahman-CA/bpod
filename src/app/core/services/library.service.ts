@@ -167,28 +167,6 @@ export class LibraryService {
     return finalState;
   }
 
-  dismissImportStatus(): void {
-    this._importProgress.set(IDLE_IMPORT);
-  }
-
-  async toggleFavorite(trackId: string): Promise<void> {
-    const target = this._tracks().find((t) => t.id === trackId);
-    if (!target) return;
-
-    const updated: TrackMetadata = { ...target, isFavorite: !target.isFavorite };
-    await this.db.updateTrackMetadata(updated);
-    this._tracks.update((list) => list.map((t) => (t.id === trackId ? updated : t)));
-    this.audio.updateTrackMetadata(updated);
-  }
-
-  async deleteTrack(trackId: string): Promise<void> {
-    await this.db.deleteTrack(trackId);
-    await this.playlists.removeTrackFromAllPlaylists(trackId);
-    this._tracks.update((list) => list.filter((t) => t.id !== trackId));
-    this.audio.removeTrackFromQueue(trackId);
-    await this.storage.refreshEstimate();
-  }
-
   async clearLibrary(): Promise<void> {
     this.audio.clearQueue();
     await this.db.clearTracksAndBlobs();

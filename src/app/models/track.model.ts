@@ -26,9 +26,6 @@ export interface Track extends TrackMetadata {
   blob?: Blob;
 }
 
-export type TrackSortField = 'title' | 'artist' | 'dateAdded';
-export type SortDirection = 'asc' | 'desc';
-
 export interface ImportProgress {
   active: boolean;
   total: number;

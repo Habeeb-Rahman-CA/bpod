@@ -12,45 +12,13 @@
   box-shadow: var(--glass-shadow-subtle);
 }
 
-.glass-elevated {
-  background: linear-gradient(
-    165deg,
-    rgba(255, 255, 255, 0.1) 0%,
-    rgba(255, 255, 255, 0.04) 55%,
-    rgba(255, 255, 255, 0.06) 100%
-  );
-  border: 1px solid var(--glass-border-highlight);
-  backdrop-filter: blur(var(--glass-blur-heavy)) saturate(180%);
-  -webkit-backdrop-filter: blur(var(--glass-blur-heavy)) saturate(180%);
-  box-shadow: var(--glass-shadow);
-}
-
-/* Unified wheel-focus highlight used across Menu, Library, and Playlists */
+/* Unified wheel-focus highlight used across Menu, Library, Playlists, and Settings */
 .glass-row-focused {
   background-color: var(--glass-bg-active);
   border-color: var(--accent-border) !important;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
 }
 
-.glass-interactive {
-  transition:
-    background-color var(--duration-fast) var(--ease-ios),
-    border-color var(--duration-fast) var(--ease-ios),
-    transform var(--duration-fast) var(--ease-ios),
-    color var(--duration-fast) var(--ease-ios);
-}
-
-.glass-interactive:hover {
-  background-color: var(--glass-bg-hover);
-  border-color: var(--glass-border-highlight);
-}
-
-.glass-interactive:active {
-  background-color: var(--glass-bg-active);
-  transform: scale(0.96);
-}
-
-/* Prevent accidental selection on tactile controls */
 .no-select {
   user-select: none;
   -webkit-user-select: none;
@@ -70,15 +38,11 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .glass-interactive,
   *,
   *::before,
   *::after {
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
-  }
-  .glass-interactive:active {
-    transform: none;
   }
 }
 

@@ -14,7 +14,6 @@
 
   /* Accents */
   --accent-primary: #b9a7ff;
-  --accent-primary-hover: #c8b9ff;
   --accent-secondary: #8d7ce8;
   --accent-soft: rgba(185, 167, 255, 0.14);
   --accent-border: rgba(185, 167, 255, 0.32);
@@ -22,22 +21,16 @@
   /* Semantic */
   --danger: #ff6b7a;
   --danger-soft: rgba(255, 107, 122, 0.14);
-  --danger-soft-hover: rgba(255, 107, 122, 0.22);
   --danger-border: rgba(255, 107, 122, 0.28);
-  --success: #7ae5b6;
 
   /* Liquid Glass Surfaces */
   --glass-bg: rgba(255, 255, 255, 0.045);
   --glass-bg-subtle: rgba(255, 255, 255, 0.025);
-  --glass-bg-hover: rgba(255, 255, 255, 0.075);
   --glass-bg-active: rgba(255, 255, 255, 0.1);
-  --glass-bg-elevated: rgba(255, 255, 255, 0.08);
   --glass-rail: rgba(255, 255, 255, 0.09);
   --glass-border: rgba(255, 255, 255, 0.1);
   --glass-border-subtle: rgba(255, 255, 255, 0.06);
-  --glass-border-highlight: rgba(255, 255, 255, 0.18);
   --glass-blur: 24px;
-  --glass-blur-heavy: 36px;
   --glass-shadow:
     0 14px 40px rgba(0, 0, 0, 0.5),
     inset 0 1px 0 rgba(255, 255, 255, 0.14);
@@ -45,7 +38,7 @@
     0 6px 20px rgba(0, 0, 0, 0.34),
     inset 0 1px 0 rgba(255, 255, 255, 0.08);
 
-  /* Typography — Native SF Pro on iPhone/Apple, self-hosted Manrope/Inter offline fallback */
+  /* Typography — Native SF Pro on iPhone, self-hosted Manrope/Inter offline fallback */
   --font-display: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Manrope', system-ui, sans-serif;
   --font-sans: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter', system-ui, sans-serif;
 
@@ -53,10 +46,8 @@
   --radius-sm: 14px;
   --radius-md: 18px;
   --radius-lg: 22px;
-  --radius-xl: 28px;
-  --radius-full: 9999px;
 
-  /* Spacing & Layout */
+  /* Safe Areas & Layout */
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
   --safe-left: env(safe-area-inset-left, 0px);
@@ -66,6 +57,4 @@
   /* Motion */
   --ease-ios: cubic-bezier(0.22, 1, 0.36, 1);
   --duration-fast: 150ms;
-  --duration-normal: 260ms;
-  --duration-slow: 420ms;
 }

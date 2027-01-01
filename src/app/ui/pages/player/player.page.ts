@@ -8,7 +8,7 @@ import {
   viewChild,
 } from '@angular/core';
 import gsap from 'gsap';
-import { AlertCircle, LucideAngularModule, Repeat, Repeat1, Shuffle } from 'lucide-angular';
+import { LucideAngularModule, Repeat, Repeat1, Shuffle } from 'lucide-angular';
 import { AudioService } from '../../../core/services/audio.service';
 import { prefersReducedMotion } from '../../../core/utils/format.util';
 import {
@@ -34,17 +34,6 @@ import {
       class="flex min-h-0 flex-1 flex-col items-center justify-between px-6 pb-2"
     >
       <app-top-bar class="w-full shrink-0" />
-
-      <!-- Audio Error Notice (if any) -->
-      @if (audio.error(); as errorMsg) {
-        <div
-          role="alert"
-          class="mt-2 flex w-full max-w-[320px] items-center gap-2 rounded-[var(--radius-sm)] border border-[var(--danger-border)] bg-[var(--danger-soft)] px-3 py-2 text-xs text-[var(--danger)]"
-        >
-          <lucide-icon [img]="alertIcon" [size]="14" class="shrink-0" />
-          <span>{{ errorMsg }}</span>
-        </div>
-      }
 
       <!-- Current Track Display -->
       <div class="my-auto flex w-full flex-col items-center py-2 text-center">
@@ -81,7 +70,6 @@ import {
         <app-progress-bar
           [currentTime]="audio.currentTime()"
           [duration]="audio.duration()"
-          [disabled]="true"
         />
 
         @if (audio.shuffle() || audio.repeat() !== 'off') {
@@ -104,7 +92,6 @@ import {
 })
 export class PlayerComponent implements AfterViewInit {
   protected readonly audio = inject(AudioService);
-  protected readonly alertIcon = AlertCircle;
   protected readonly shuffleIcon = Shuffle;
   protected readonly repeatIcon = Repeat;
   protected readonly repeatOneIcon = Repeat1;

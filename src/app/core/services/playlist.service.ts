@@ -36,24 +36,6 @@ export class PlaylistService {
     return playlist;
   }
 
-  async renamePlaylist(id: string, name: string): Promise<void> {
-    const target = this._playlists().find((p) => p.id === id);
-    if (!target || !name.trim()) return;
-
-    const updated: Playlist = {
-      ...target,
-      name: name.trim(),
-      dateUpdated: Date.now(),
-    };
-    await this.db.savePlaylist(updated);
-    this._playlists.update((list) => list.map((p) => (p.id === id ? updated : p)));
-  }
-
-  async deletePlaylist(id: string): Promise<void> {
-    await this.db.deletePlaylist(id);
-    this._playlists.update((list) => list.filter((p) => p.id !== id));
-  }
-
   async addTrackToPlaylist(playlistId: string, trackId: string): Promise<boolean> {
     const target = this._playlists().find((p) => p.id === playlistId);
     if (!target) return false;
@@ -67,26 +49,6 @@ export class PlaylistService {
     await this.db.savePlaylist(updated);
     this._playlists.update((list) => list.map((p) => (p.id === playlistId ? updated : p)));
     return true;
-  }
-
-  async removeTrackFromPlaylist(playlistId: string, trackId: string): Promise<void> {
-    const target = this._playlists().find((p) => p.id === playlistId);
-    if (!target) return;
-
-    const updated: Playlist = {
-      ...target,
-      trackIds: target.trackIds.filter((id) => id !== trackId),
-      dateUpdated: Date.now(),
-    };
-    await this.db.savePlaylist(updated);
-    this._playlists.update((list) => list.map((p) => (p.id === playlistId ? updated : p)));
-  }
-
-  async removeTrackFromAllPlaylists(trackId: string): Promise<void> {
-    const affected = this._playlists().filter((p) => p.trackIds.includes(trackId));
-    for (const playlist of affected) {
-      await this.removeTrackFromPlaylist(playlist.id, trackId);
-    }
   }
 
   async clearAllPlaylists(): Promise<void> {

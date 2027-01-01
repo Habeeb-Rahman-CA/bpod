@@ -18,7 +18,7 @@ import { StorageService } from '../../../core/services/storage.service';
 import { WheelNavigationService } from '../../../core/services/wheel-navigation.service';
 import { formatBytes } from '../../../core/utils/format.util';
 import { WheelListController } from '../../../core/utils/wheel-list.util';
-import { PageHeaderComponent, ScrollRailComponent } from '../../index';
+import { ListRowComponent, PageHeaderComponent, ScrollRailComponent } from '../../index';
 
 interface SettingRow {
   id: string;
@@ -31,7 +31,7 @@ interface SettingRow {
 @Component({
   selector: 'app-settings',
   standalone: true,
-  imports: [PageHeaderComponent, ScrollRailComponent],
+  imports: [PageHeaderComponent, ListRowComponent, ScrollRailComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'flex flex-1 min-h-0 flex-col' },
   template: `
@@ -41,27 +41,15 @@ interface SettingRow {
       <div class="relative mt-3 flex min-h-0 flex-1 flex-col">
         <ul class="relative min-h-0 flex-1 space-y-1.5 overflow-y-auto py-1.5 pr-2">
           @for (row of rows(); track row.id; let idx = $index) {
-            <li
-              #settingRow
-              class="flex items-center justify-between rounded-[var(--radius-md)] border border-transparent px-4 py-4 transition-colors duration-150"
-              [class.glass-row-focused]="wheelList.focusedIndex() === idx"
-            >
-              <span
-                class="text-[18px] font-medium tracking-[-0.016em]"
-                [class.text-[var(--danger)]]="row.danger"
-                [class.text-[var(--text-primary)]]="!row.danger && wheelList.focusedIndex() === idx"
-                [class.text-[var(--text-secondary)]]="!row.danger && wheelList.focusedIndex() !== idx"
-              >
-                {{ row.label }}
-              </span>
-              <span
-                class="tabular-nums text-[15px] capitalize"
-                [class.text-[var(--danger)]]="row.danger"
-                [class.text-[var(--accent-primary)]]="!row.danger && wheelList.focusedIndex() === idx"
-                [class.text-[var(--text-muted)]]="!row.danger && wheelList.focusedIndex() !== idx"
-              >
-                {{ row.value }}
-              </span>
+            <li #settingRow>
+              <app-list-row
+                [label]="row.label"
+                [meta]="row.value"
+                [focused]="wheelList.focusedIndex() === idx"
+                [danger]="!!row.danger"
+                [highlightMeta]="true"
+                [capitalizeMeta]="true"
+              />
             </li>
           }
         </ul>
