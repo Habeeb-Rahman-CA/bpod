@@ -11,6 +11,8 @@ import { RouterLink } from '@angular/router';
 import gsap from 'gsap';
 import { AlertCircle, Heart, LucideAngularModule, Plus, Volume2, X } from 'lucide-angular';
 import { AudioService } from '../../core/services/audio.service';
+import { LibraryService } from '../../core/services/library.service';
+import { SettingsService } from '../../core/services/settings.service';
 import { isIOSDevice, prefersReducedMotion } from '../../core/utils/format.util';
 import { AlbumArtworkComponent } from '../../shared/components/album-artwork/album-artwork.component';
 import { CircularPlayerComponent } from '../../shared/components/circular-player/circular-player.component';
@@ -174,9 +176,9 @@ import { GlassButtonComponent } from '../../shared/components/glass-button/glass
             (togglePlay)="audio.togglePlay()"
             (previous)="audio.previous()"
             (next)="audio.next(false)"
-            (toggleShuffle)="audio.toggleShuffle()"
-            (cycleRepeat)="audio.cycleRepeat()"
-            (volumeChange)="audio.setVolume($event)"
+            (toggleShuffle)="settings.toggleShuffle()"
+            (cycleRepeat)="settings.cycleRepeat()"
+            (volumeChange)="settings.setVolume($event)"
           />
         } @else {
           <div class="flex justify-center">
@@ -194,7 +196,10 @@ import { GlassButtonComponent } from '../../shared/components/glass-button/glass
 })
 export class PlayerComponent implements AfterViewInit {
   protected readonly audio = inject(AudioService);
+  protected readonly library = inject(LibraryService);
+  protected readonly settings = inject(SettingsService);
   protected readonly isIOS = isIOSDevice();
+
   protected readonly heartIcon = Heart;
   protected readonly volumeIcon = Volume2;
   protected readonly plusIcon = Plus;
@@ -219,7 +224,6 @@ export class PlayerComponent implements AfterViewInit {
   protected onToggleFavorite(): void {
     const track = this.audio.currentTrack();
     if (!track) return;
-    // Persisted via LibraryService in Phase 4
-    this.audio.updateTrackMetadata({ ...track, isFavorite: !track.isFavorite });
+    void this.library.toggleFavorite(track.id);
   }
 }

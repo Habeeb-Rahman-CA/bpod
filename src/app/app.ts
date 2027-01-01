@@ -1,5 +1,6 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, inject } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
+import { LibraryService } from './core/services/library.service';
 import { BottomNavComponent } from './shared/components/bottom-nav/bottom-nav.component';
 
 @Component({
@@ -10,4 +11,10 @@ import { BottomNavComponent } from './shared/components/bottom-nav/bottom-nav.co
   templateUrl: './app.html',
   styleUrl: './app.css',
 })
-export class App {}
+export class App implements OnInit {
+  private readonly library = inject(LibraryService);
+
+  ngOnInit(): void {
+    void this.library.initialize();
+  }
+}

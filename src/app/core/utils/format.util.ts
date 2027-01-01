@@ -29,6 +29,9 @@ export function formatBytes(bytes: number | undefined | null): string {
 }
 
 export function prefersReducedMotion(): boolean {
+  if (typeof document !== 'undefined' && document.documentElement.classList.contains('reduce-motion')) {
+    return true;
+  }
   if (typeof window === 'undefined' || !window.matchMedia) {
     return false;
   }
