@@ -28,7 +28,6 @@ export interface Track extends TrackMetadata {
 
 export type TrackSortField = 'title' | 'artist' | 'dateAdded';
 export type SortDirection = 'asc' | 'desc';
-export type LibraryTab = 'all' | 'recent' | 'played' | 'favorites';
 
 export interface ImportProgress {
   active: boolean;

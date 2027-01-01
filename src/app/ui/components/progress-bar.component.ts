@@ -8,7 +8,7 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
-import { formatDuration } from '../../../core/utils/format.util';
+import { formatDuration } from '../../core/utils/format.util';
 
 @Component({
   selector: 'app-progress-bar',
@@ -35,27 +35,28 @@ import { formatDuration } from '../../../core/utils/format.util';
         [class.pointer-events-none]="disabled()"
         [class.opacity-45]="disabled()"
       >
-        <!-- Track rail -->
+        <!-- Ultra-thin track rail -->
         <div
-          class="relative w-full overflow-hidden rounded-full bg-white/[0.10] transition-all duration-150"
-          [class.h-[6px]]="isScrubbing()"
-          [class.h-[4px]]="!isScrubbing()"
+          class="relative w-full overflow-hidden rounded-full bg-[var(--glass-rail)] transition-all duration-150"
+          [class.h-[5px]]="isScrubbing()"
+          [class.h-[3px]]="!isScrubbing()"
         >
-          <!-- Filled progress -->
           <div
-            class="h-full rounded-full bg-gradient-to-r from-[var(--accent-secondary)] to-[var(--accent-primary)]"
+            class="h-full rounded-full bg-[var(--accent-primary)]"
             [style.width.%]="progressPercent()"
           ></div>
         </div>
 
-        <!-- Scrubber thumb -->
+        <!-- Scrubber thumb (subtle, reveals on scrub) -->
         <div
-          class="pointer-events-none absolute top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[var(--text-primary)] shadow-[0_0_12px_rgba(185,167,255,0.6)] transition-transform duration-150"
-          [class.h-3.5]="isScrubbing()"
-          [class.w-3.5]="isScrubbing()"
-          [class.h-2.5]="!isScrubbing()"
-          [class.w-2.5]="!isScrubbing()"
-          [class.scale-110]="isScrubbing()"
+          class="pointer-events-none absolute top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[var(--text-primary)] transition-all duration-150"
+          [class.h-3]="isScrubbing()"
+          [class.w-3]="isScrubbing()"
+          [class.opacity-100]="isScrubbing()"
+          [class.h-2]="!isScrubbing()"
+          [class.w-2]="!isScrubbing()"
+          [class.opacity-0]="!isScrubbing()"
+          [class.group-hover:opacity-100]="true"
           [style.left.%]="progressPercent()"
         ></div>
       </div>

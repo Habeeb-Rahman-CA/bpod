@@ -1,14 +1,39 @@
+@if (showSplash()) {
+  <app-splash-screen
+    [ready]="library.isLoaded()"
+    (finished)="showSplash.set(false)"
+  />
+}
+
+<input
+  #globalFileInput
+  type="file"
+  multiple
+  accept="audio/*,.mp3,.m4a,.aac,.wav,.flac"
+  class="hidden"
+  (change)="onFilesSelected($event)"
+/>
+
 <div class="bpod-shell">
-  <!-- Subtle ambient light depth (never loud) -->
+  <!-- Subtle ambient light depth -->
   <div class="bpod-ambient" aria-hidden="true"></div>
 
-  <!-- Main viewport area respecting iOS safe areas -->
-  <main class="bpod-main">
+  <!-- Non-touch Upper iPod Glass Display -->
+  <main class="bpod-display">
     <router-outlet />
   </main>
 
-  <!-- Floating minimal Liquid Glass navigation -->
-  <footer class="bpod-nav-container">
-    <app-bottom-nav />
-  </footer>
+  <!-- Always-On Classic iPod Liquid Glass Click Wheel (100% of control) -->
+  <section class="bpod-wheel-dock" aria-label="iPod wheel dock">
+    <app-circular-player
+      [isPlaying]="audio.isPlaying()"
+      [mode]="wheelNav.mode()"
+      (rotate)="onWheelRotate($event)"
+      (centerPress)="onWheelCenterPress()"
+      (menuPress)="onWheelMenuPress()"
+      (togglePlay)="audio.togglePlay()"
+      (nextTrack)="audio.next(false)"
+      (previousTrack)="audio.previous()"
+    />
+  </section>
 </div>

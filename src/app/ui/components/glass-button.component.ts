@@ -51,13 +51,13 @@ export class GlassButtonComponent {
     } else if (variant === 'ghost') {
       variantClasses = isActive
         ? 'bg-[var(--accent-soft)] text-[var(--accent-primary)]'
-        : 'bg-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-white/[0.05]';
+        : 'bg-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--glass-bg)]';
     } else if (variant === 'accent') {
       variantClasses =
-        'bg-[var(--accent-primary)] text-[#08090D] font-semibold shadow-[0_8px_24px_rgba(185,167,255,0.25)] hover:bg-[#c8b9ff]';
+        'bg-[var(--accent-primary)] text-[var(--bg-primary)] font-semibold hover:bg-[var(--accent-primary-hover)]';
     } else if (variant === 'danger') {
       variantClasses =
-        'bg-[var(--danger-soft)] border border-[rgba(255,107,122,0.28)] text-[var(--danger)] hover:bg-[rgba(255,107,122,0.22)]';
+        'bg-[var(--danger-soft)] border border-[var(--danger-border)] text-[var(--danger)] hover:bg-[var(--danger-soft-hover)]';
     }
 
     const width = this.fullWidth() ? 'w-full' : '';

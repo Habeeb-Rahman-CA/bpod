@@ -14,8 +14,8 @@
   --color-accent-primary: #b9a7ff;
   --color-accent-secondary: #8d7ce8;
 
-  --font-display: 'Manrope', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
-  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  --font-display: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Manrope', system-ui, sans-serif;
+  --font-sans: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter', system-ui, sans-serif;
 }
 
 @layer base {
@@ -28,6 +28,8 @@
     background-color: var(--bg-primary);
     color: var(--text-primary);
     font-family: var(--font-sans);
+    letter-spacing: -0.011em;
+    text-rendering: optimizeLegibility;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     -webkit-tap-highlight-color: transparent;
@@ -42,7 +44,17 @@
   h4,
   .font-display {
     font-family: var(--font-display);
-    letter-spacing: -0.02em;
+    letter-spacing: -0.024em;
+  }
+
+  /* Consistent SF Symbols-style rounded line joins on all icons */
+  svg.lucide {
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .icon-filled svg {
+    fill: currentColor;
   }
 
   button,

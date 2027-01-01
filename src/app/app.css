@@ -36,32 +36,32 @@
     );
 }
 
-.bpod-main {
+/* Pure non-touch iPod display — all interaction flows through the Click Wheel */
+.bpod-display {
   position: relative;
   z-index: 1;
   flex: 1 1 auto;
+  min-height: 0;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
   overflow-y: auto;
   overflow-x: hidden;
-  -webkit-overflow-scrolling: touch;
   padding-top: calc(var(--safe-top) + 8px);
-  padding-bottom: calc(var(--nav-height) + var(--safe-bottom) + 28px);
+  padding-bottom: 12px;
   padding-left: var(--safe-left);
   padding-right: var(--safe-right);
+  mask-image: linear-gradient(to bottom, #000 0%, #000 94%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 94%, transparent 100%);
 }
 
-.bpod-nav-container {
-  position: fixed;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  z-index: 30;
-  pointer-events: none;
-  padding-bottom: calc(var(--safe-bottom) + 12px);
+.bpod-wheel-dock {
+  position: relative;
+  z-index: 15;
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   padding-top: 12px;
-  background: linear-gradient(
-    to top,
-    rgba(8, 9, 13, 0.92) 0%,
-    rgba(8, 9, 13, 0.45) 55%,
-    transparent 100%
-  );
+  padding-bottom: calc(var(--safe-bottom) + 28px);
 }

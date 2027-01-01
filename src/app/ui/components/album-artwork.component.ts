@@ -9,7 +9,7 @@ import {
 } from '@angular/core';
 import gsap from 'gsap';
 import { Disc3, LucideAngularModule } from 'lucide-angular';
-import { prefersReducedMotion } from '../../../core/utils/format.util';
+import { prefersReducedMotion } from '../../core/utils/format.util';
 
 @Component({
   selector: 'app-album-artwork',
